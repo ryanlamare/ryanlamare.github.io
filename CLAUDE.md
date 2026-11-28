@@ -187,6 +187,18 @@ Neither half touches a real session's rooms, and each has its own `poll-desk/`.
 The QR codes were regenerated to point inside each half. Like `exec/rrpf/`, it
 is a snapshot: don't sync it with `gt/`.
 
+**`teaching/exec/game-theory/` is the open set** (28 Nov 2026): the eight modules
+with no client in them, for anyone Ryan sends the link to after a class (alumni,
+students, a past exec class). The front page is RRPF's hub with RRPF taken out,
+opened with the first paragraph of the programme page. `m1/`–`m8/` are a copy of
+`exec/gt` as RRPF had it, less the RRPF chips, the venue Wi-Fi, "RRPF management"
+(now "your company", his call) and the follow-up line on the thank-you slide; the
+phone pages its codes open are copied beside them, with their own `go/` (no Two
+Deals page). Every page loads `open.js` first, which never lets a call reach the
+poll server: decks show their DEMO DATA, phones answer as an empty room and keep
+nothing, so there is nothing to reset. A snapshot like `exec/rrpf/`: don't sync it
+with `gt/`. Every game's twist is in it, so it goes out after a class, never before.
+
 Everything under `teaching/` carries `<meta name="robots" content="noindex,nofollow">`,
 including the decks. `robots.txt` does **not** disallow the path, and that is on
 purpose — a crawler has to fetch a page to see its noindex, so blocking would
