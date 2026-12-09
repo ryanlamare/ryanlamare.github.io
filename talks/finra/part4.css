@@ -1,0 +1,583 @@
+/* Part 4 of the FINRA talk (12 Jan 2027): how the data are made, shown on real award pages.
+   Second layout (Ryan, 20 Nov 2026: one idea per slide, few words, every value shown where it sits
+   in the award). Brand tokens only. Click-steps from the index.html engine: [data-step] shows from
+   step n, [data-only] at step n only, [data-active] marks the current item (.now). */
+
+section[id^="p5-"] h2,section[id^="p4-"] h2,section[id^="p3-"] h2,section[id^="p2-"] h2{max-width:none;white-space:nowrap}
+[data-only]{opacity:0;transition:opacity .32s ease}
+[data-only].shown{opacity:1}
+.lead3{position:absolute;left:96px;right:96px;top:146px;height:28px;text-align:center}
+.lead3 > *{position:absolute;inset:0;font-weight:500;font-size:19px;color:var(--muted)}
+.lead3 b{color:var(--ink);font-weight:700}
+.srcline.s1{bottom:44px;font-size:12px}
+.call{position:absolute;left:96px;right:96px;top:624px;text-align:center;font-weight:600;font-size:21px;color:var(--ink)}
+.call b{color:var(--red)}
+
+/* ---------- the zoom viewer: award pages stacked; each step pans and zooms to a box ---------- */
+.zv{position:absolute;left:96px;right:96px;top:186px;height:316px;overflow:hidden;contain:paint;clip-path:inset(0);
+  background:var(--paper-soft);border:2.5px solid var(--ink)}
+.zv .zin{position:absolute;left:0;top:0;transform-origin:0 0;
+  transition:transform .85s cubic-bezier(.45,.05,.2,1);--s:1}
+.zv .zpg{position:absolute;left:0;display:block;background:#fff;box-shadow:0 0 0 1px var(--rule)}
+.zv .zhl{position:absolute;border:calc(3px / var(--s)) solid var(--ink);opacity:0;
+  transition:opacity .35s ease,border-color .35s ease,background .35s ease}
+.zv .zhl.on{opacity:1}
+.zv .zhl.cur{border-color:var(--red);background:color-mix(in srgb,var(--red) 9%,transparent)}
+.zv .zhl b{position:absolute;left:0;top:0;transform:translate(-55%,-55%);
+  width:calc(26px / var(--s));height:calc(26px / var(--s));border-radius:50%;background:var(--ink);color:var(--paper);
+  font:700 calc(14px / var(--s))/calc(26px / var(--s)) var(--sans);text-align:center}
+.zv .zhl.cur b{background:var(--red)}
+.zv .ztag{position:absolute;right:12px;top:10px;font-weight:700;letter-spacing:.12em;font-size:11.5px;
+  text-transform:uppercase;color:var(--muted);background:var(--paper-soft);padding:3px 8px;z-index:2}
+
+/* ---------- value cards under the viewer: each numbered like its box in the award ---------- */
+.cards{position:absolute;left:96px;right:96px;top:516px;display:flex;gap:14px;justify-content:center;align-items:stretch}
+.cd{flex:1 1 0;max-width:290px;border:2.5px solid var(--ink);background:var(--card);padding:9px 14px 10px 18px;position:relative;
+  transition:border-color .3s ease,box-shadow .3s ease,opacity .32s ease}
+.cd.wide{max-width:560px;flex-grow:2}
+.cd.now{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.cd .nb{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);
+  font-weight:700;font-size:14px;line-height:26px;text-align:center}
+.cd.now .nb{background:var(--red)}
+.cd .l{font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:11.5px;color:var(--muted)}
+.cd .v{font-weight:700;font-size:23px;line-height:1.2;color:var(--ink);margin-top:3px}
+.cd .v.garb{color:var(--red);font-weight:600;font-size:21px}
+.cd .v.red,.cd .red{color:var(--red)}
+.cd .v small{display:block;font-weight:500;font-size:13.5px;color:var(--muted);margin-top:2px}
+.cd .was{color:var(--muted);text-decoration:line-through;font-weight:500}
+/* FINRA's coder VS the AI coder on one measure */
+.cd.cmp .row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:3px}
+.cd.cmp .row span{font-weight:600;font-size:13px;color:var(--muted)}
+.cd.cmp .row b{font-weight:700;font-size:21px;color:var(--ink)}
+.cd.cmp.no .row b{color:var(--red)}
+.cd .mk{position:absolute;right:10px;top:8px;width:20px;height:20px}
+.cd .mk svg{display:block;width:100%;height:100%}
+
+/* tag chips (claims) */
+.chips{position:absolute;left:96px;right:96px;top:520px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.chip2{border:2.5px solid var(--ink);background:var(--card);padding:7px 14px;font-weight:700;font-size:18px}
+.chip2.d{border-color:var(--red);color:var(--red)}
+.okline{display:flex;align-items:center;justify-content:center;gap:10px}
+.okline svg{width:26px;height:26px}
+
+/* ---------- unit charts (waffles): one square per comparison ---------- */
+.wf svg{display:block;overflow:visible}
+.wf .u{fill:var(--rule);transition:fill .45s ease}
+.wf .u.same{fill:var(--ink)}
+.wf .u.diff{fill:var(--red)}
+.wf .u.fixd{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.wf .u.note{fill:var(--paper);stroke:var(--red);stroke-width:1.2}
+.tl-wf{position:absolute;left:96px;right:96px;top:192px;display:flex;justify-content:center}
+.bigline{position:absolute;left:96px;right:96px;top:476px;display:flex;justify-content:center;gap:80px}
+.bigline > div{display:flex;align-items:center;gap:18px}
+.bigline .big{font-family:var(--display);font-weight:900;font-size:72px;line-height:1;color:var(--red);letter-spacing:-.02em}
+.bigline .lb{font-weight:600;font-size:21px;line-height:1.35;color:var(--ink);max-width:34ch}
+
+/* where the 106 differences come from: one row of squares per kind */
+.ub{position:absolute;left:96px;right:96px;top:200px;display:flex;flex-direction:column;gap:22px}
+.ub .r{display:grid;grid-template-columns:360px 64px 1fr;align-items:center;gap:16px}
+.ub .t{font-weight:600;font-size:19px;line-height:1.25;color:var(--ink)}
+.ub .n{font-family:var(--display);font-weight:900;font-size:36px;line-height:1;color:var(--ink);text-align:right}
+.ub .sq{display:flex;flex-wrap:wrap;gap:2px}
+.ub .sq i{width:11px;height:11px;background:var(--ink)}
+.ub .r.hot .n{color:var(--red)} .ub .r.hot .sq i{background:var(--red)}
+
+/* consistency */
+.cn-who{position:absolute;left:96px;top:200px;width:330px;display:flex;flex-direction:column;gap:12px}
+.cn-card{border:2.5px solid var(--ink);background:var(--card);padding:12px 16px}
+.cn-card .when{font-family:var(--display);font-weight:900;font-size:30px;line-height:1;color:var(--ink)}
+.cn-card .what{font-weight:500;font-size:16px;line-height:1.35;color:var(--ink);margin-top:6px}
+.cn-vs{font-family:var(--display);font-weight:900;font-size:30px;color:var(--red);text-align:center}
+.cn-wf{position:absolute;left:480px;top:200px}
+.cn-big{position:absolute;left:96px;width:330px;top:470px}
+.cn-big .big{font-family:var(--display);font-weight:900;font-size:84px;line-height:.9;color:var(--red)}
+.cn-big .lb{font-weight:600;font-size:18px;line-height:1.35;color:var(--ink);margin-top:6px}
+.cn-foot{position:absolute;left:480px;right:96px;top:500px;font-weight:500;font-size:17px;color:var(--ink)}
+.cn-foot b{color:var(--red)}
+
+/* claims check: every quoted sentence as a square */
+.dots{position:absolute;left:96px;right:96px;top:196px;display:flex;justify-content:center}
+.bigvs{position:absolute;left:96px;right:96px;top:500px;display:flex;align-items:center;justify-content:center;gap:24px}
+.bigvs .big{font-family:var(--display);font-weight:900;font-size:64px;line-height:1;color:var(--red);white-space:nowrap}
+.bigvs .big small{font-size:30px;color:var(--ink);margin:0 10px}
+.bigvs .lb{font-weight:600;font-size:19px;line-height:1.35;color:var(--ink);max-width:40ch}
+
+/* concerns */
+.cc{position:absolute;left:96px;right:96px;top:210px}
+.cc ul.bullets li{font-size:24px;margin-top:20px}
+
+/* part 4 sources (backup) */
+.srcs{position:absolute;left:96px;right:96px;top:176px;font-size:13.5px;line-height:1.45;color:var(--ink)}
+.srcs p{margin-top:6px} .srcs b{font-weight:700}
+
+/* print / PDF fallback: every slide, every step shown (index.html?print) */
+body.print{overflow:visible;background:#fff}
+body.print .viewport{position:static;display:block}
+body.print .stage{transform:none;width:1280px;height:auto}
+body.print .slide{position:relative;opacity:1;visibility:visible;width:1280px;height:720px;break-after:page;overflow:hidden;contain:paint}
+body.print *{transition:none!important;animation:none!important}
+body.print .ticks{display:none}
+@page{size:1280px 720px;margin:0}
+
+/* why a program: the rules-only first try, one bar per field family (ink kept, red handed on) */
+.rb{position:absolute;left:96px;right:96px;top:214px;display:flex;flex-direction:column;gap:12px}
+.rb .rr{display:grid;grid-template-columns:300px 1fr 70px;gap:16px;align-items:center;height:36px}
+.rb .t{font-weight:600;font-size:19px;color:var(--ink);text-align:right}
+.rb .tr{height:24px;background:color-mix(in srgb,var(--rule) 45%,transparent);position:relative;display:flex;align-items:center}
+.rb .tr i{display:block;height:100%;background:var(--ink)}
+.rb .rr.ai .tr i{background:var(--red)}
+.rb .tr em{font-style:italic;font-weight:500;font-size:16px;color:var(--red);padding-left:10px}
+.rb .p{font-family:var(--display);font-weight:900;font-size:24px;color:var(--ink)}
+.rb .rr.ai .p{color:var(--red)}
+.rb .gate{position:absolute;top:-26px;bottom:0;left:calc(316px + (100% - 402px) * .98);border-left:2px dashed var(--muted);pointer-events:none}
+.rb .gate span{position:absolute;right:8px;top:0;white-space:nowrap;font-weight:600;font-size:13px;color:var(--muted)}
+
+/* how we taught the AI: one real ruling, then three numbers */
+.rule{position:absolute;left:96px;top:204px;width:540px;border:2.5px solid var(--ink);background:var(--paper-soft);padding:16px 22px 18px}
+.rule .rh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.rule .rh span{font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:12.5px;color:var(--muted)}
+.rule .rh b{font-weight:800;font-size:16px;color:var(--red)}
+.rule .rq{font-style:italic;font-weight:500;font-size:19px;line-height:1.4;color:var(--ink);margin-top:12px}
+.rule .rp{font-weight:700;font-size:19px;line-height:1.35;color:var(--ink);margin-top:12px}
+.rule .rw{font-weight:500;font-size:16.5px;line-height:1.4;color:var(--muted);margin-top:10px}
+.rule .rw b{color:var(--ink)}
+.tiles4{position:absolute;left:676px;right:96px;top:204px;display:flex;flex-direction:column;gap:18px}
+.tiles4 .tl{display:flex;align-items:center;gap:18px;border-top:2.5px solid var(--ink);padding-top:10px}
+.tiles4 .tl b{flex:none;width:176px;font-family:var(--display);font-weight:900;font-size:52px;line-height:1;color:var(--red)}
+.tiles4 .tl span{font-weight:500;font-size:17.5px;line-height:1.38;color:var(--ink)}
+
+/* ---------- part 2: what FINRA's file looked like (8 of its 77 columns, 5 real rows) ---------- */
+.ff{position:absolute;left:96px;right:96px;top:194px;display:grid;
+  grid-template-columns:222px 54px 244px 120px 90px 92px 136px 130px;border-top:2.5px solid var(--ink)}
+.ff > div{padding:10px 8px;font-size:16.5px;line-height:1.3;color:var(--ink);border-bottom:1px solid var(--rule);
+  transition:background .35s ease,color .35s ease}
+.ff .ffh{font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:11.5px;color:var(--muted);border-bottom:2.5px solid var(--ink)}
+.ff .c1{font-weight:600}
+.ff .ffs{white-space:nowrap}
+.ff .ffmore{grid-column:1 / -1;color:var(--muted);font-style:italic;border-bottom:none}
+.at1:not(.at2) .ff .g-claims,.at2:not(.at3) .ff .g-out,.at3 .ff .g-people{background:color-mix(in srgb,var(--red) 11%,transparent)}
+.at1:not(.at2) .ff .ffh.g-claims,.at2:not(.at3) .ff .ffh.g-out,.at3 .ff .ffh.g-people{color:var(--red)}
+.ffnote{position:absolute;left:96px;right:96px;top:566px;height:30px;text-align:center}
+.ffnote > div{position:absolute;inset:0;font-weight:600;font-size:21px;color:var(--ink)}
+.pcard .uses{margin-top:auto;border-top:1.5px solid var(--rule);padding-top:8px;font-weight:600;font-size:15px;color:var(--red)}
+
+/* ---------- part 3: three ways, by hand, what a parser can get ---------- */
+.ways{position:absolute;left:96px;right:96px;top:218px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.way{border:2.5px solid var(--ink);background:var(--card);padding:22px 24px 26px;display:flex;flex-direction:column;gap:12px;min-height:250px}
+.way .wn{font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:15px;color:var(--muted)}
+.way .wb{font-family:var(--display);font-weight:900;font-size:62px;line-height:1;color:var(--ink)}
+.way .wl{font-weight:500;font-size:19px;line-height:1.38;color:var(--ink)}
+.way.hot{border-color:var(--red);box-shadow:0 0 0 2px var(--red)} .way.hot .wb{color:var(--red)}
+.hl2{position:absolute;left:96px;right:96px;top:212px;display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.hl2 .col{border-top:3px solid var(--ink);padding-top:10px}
+.hl2 .ch{font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:14px;color:var(--muted);margin-bottom:6px}
+.hl2 .it{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:22px;padding:9px 0;border-bottom:1px solid var(--rule);color:var(--ink)}
+.hl2 .col.no{border-top-color:var(--red)} .hl2 .col.no .it{color:var(--red)}
+.hl2 .it b{font-family:var(--display);font-weight:900;font-size:22px}
+.pm{position:absolute;left:96px;right:96px;top:204px;display:grid;grid-template-columns:1fr .9fr 1.15fr;gap:26px}
+.pc{border-top:3px solid var(--ink);padding-top:8px}
+.pc .ph{font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:var(--muted);margin-bottom:2px}
+.pc .pi{font-weight:600;font-size:18px;line-height:1.3;padding:7px 0;border-bottom:1px solid var(--rule);color:var(--ink)}
+.pc .pi span{display:block;font-weight:500;font-size:13.5px;color:var(--muted);margin-top:1px}
+.pc.mid{border-top-style:dashed}
+.pc.no{border-top-color:var(--red)} .pc.no .pi{color:var(--red)}
+
+/* ---------- part 2 intro: arbitration, FINRA, why the data matter ---------- */
+.lanes{position:absolute;left:96px;right:96px;top:196px;height:290px}
+.lanes .src{position:absolute;left:0;top:96px;width:236px;height:90px;border:2.5px solid var(--ink);background:var(--card);
+  display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 14px;font-weight:700;font-size:19px;line-height:1.3}
+.lanes .forks{position:absolute;left:236px;top:21px;width:84px;height:240px;overflow:visible}
+.lanes .forks path{fill:none;stroke:var(--ink);stroke-width:2.5}
+.lanes .lane{position:absolute;left:320px;right:0;height:72px;display:flex;align-items:center;gap:10px}
+.lanes .lane:not(.arb){top:35px} .lanes .lane.arb{top:175px}
+.lanes .ln{flex:none;width:178px;padding-left:6px;font-family:var(--display);font-weight:900;font-size:26px;text-transform:uppercase;color:var(--ink)}
+.lanes .lc{flex:1;border:2px solid var(--ink);background:var(--paper-soft);padding:10px 12px;font-weight:600;font-size:16.5px;line-height:1.25;min-height:58px;display:flex;align-items:center}
+.lanes .arb .ln{color:var(--red)} .lanes .arb .lc{border-color:var(--red)}
+.debate{position:absolute;left:96px;right:96px;top:210px;display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.debate .side{border-top:3px solid var(--ink);padding-top:10px}
+.debate .sh{font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:14px;color:var(--muted);margin-bottom:4px}
+.debate .si{font-weight:600;font-size:22px;line-height:1.3;padding:11px 0;border-bottom:1px solid var(--rule)}
+.debate .side.con{border-top-color:var(--red)} .debate .side.con .si{color:var(--red)}
+.flow{position:absolute;left:96px;right:96px;top:220px;display:grid;grid-template-columns:repeat(5,1fr);gap:26px}
+.flow .fs{position:relative;border-top:3px solid var(--ink);padding-top:12px}
+.flow .fs b{display:block;font-family:var(--display);font-weight:900;font-size:44px;line-height:1;color:var(--ink)}
+.flow .fs .ft{font-weight:700;font-size:20px;line-height:1.25;margin-top:8px}
+.flow .fs .fd{font-weight:500;font-size:15.5px;line-height:1.38;color:var(--muted);margin-top:8px}
+.flow .fs:not(:last-child)::after{content:"";position:absolute;right:-20px;top:-9px;border-left:12px solid var(--ink);border-top:7.5px solid transparent;border-bottom:7.5px solid transparent}
+.flow .fs.hot{border-top-color:var(--red)} .flow .fs.hot b,.flow .fs.hot .ft{color:var(--red)}
+.tiles2{position:absolute;left:96px;right:96px;top:206px;display:grid;grid-template-columns:1fr 1fr;gap:26px 48px}
+.tiles2 .t2{border-top:3px solid var(--ink);padding-top:10px}
+.tiles2 .th{font-weight:700;font-size:25px;line-height:1.2;color:var(--ink)}
+.tiles2 .td{font-weight:500;font-size:18.5px;line-height:1.38;color:var(--muted);margin-top:6px}
+.tline{position:absolute;left:120px;right:120px;top:206px;height:220px}
+.tline .tax{position:absolute;left:0;right:0;top:120px;height:2.5px;background:var(--ink)}
+.tline .tbar{position:absolute;top:106px;height:30px;display:flex;align-items:center;padding-left:10px;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden}
+.tline .tbar.file{background:var(--ink);color:var(--paper)}
+.tline .tbar.ext{background:var(--red);color:var(--paper)}
+.tline .tend{position:absolute;top:26px;height:160px;border-left:2px dashed var(--muted)}
+.tline .tend span{position:absolute;left:8px;top:-2px;white-space:nowrap;font-weight:600;font-size:13px;color:var(--muted)}
+.tline .tm{position:absolute;top:0;width:180px;transform:translateX(-1px);font-weight:500;font-size:14px;line-height:1.3;color:var(--ink)}
+.tline .tm i{position:absolute;left:0;top:62px;height:44px;border-left:2px solid var(--ink)}
+.tline .tm b{display:block;font-family:var(--display);font-weight:900;font-size:20px;line-height:1}
+.tline .tm{padding-left:8px;height:62px;display:flex;flex-direction:column;justify-content:flex-end}
+.tline .tm.lo{top:136px;justify-content:flex-start;padding-top:22px}
+.tline .tm.lo i{top:0;height:20px}
+.tline .tm.new{color:var(--red)} .tline .tm.new i{border-color:var(--red)}
+.tline .tyr{position:absolute;top:142px;font-weight:600;font-size:13px;color:var(--muted)}
+.tline .tyr.r{transform:translateX(-100%)}
+.qs{position:absolute;left:96px;right:96px;top:470px;display:flex;gap:16px;justify-content:center}
+.qs .q{flex:1;max-width:330px;border:2px solid var(--ink);background:var(--card);padding:10px 14px;font-weight:600;font-size:17px;line-height:1.3}
+.tline .tm.rt{transform:translateX(-100%);padding-left:0;padding-right:8px;text-align:right;align-items:flex-end}
+.tline .tm.rt i{left:auto;right:0}
+.qs{flex-wrap:wrap}
+.qs .q{flex:0 0 calc((100% - 32px) / 3);max-width:none}
+.qs .q.new{border-color:var(--red);color:var(--red)}
+/* expungement: a real U5 entry the panel struck */
+ul.bullets.ex-b{position:absolute;left:96px;top:200px;width:560px;margin-top:0}
+ul.bullets.ex-b li{font-size:21px;margin-top:18px}
+.rec{position:absolute;left:700px;right:96px;top:206px;border:2.5px solid var(--ink);background:#fff;padding:16px 20px 20px}
+.rec .rh{font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:12.5px;color:var(--muted);border-bottom:2px solid var(--ink);padding-bottom:8px}
+.rec .rr{margin-top:12px}
+.rec .rr span{display:block;font-weight:600;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rec .rr b{display:block;font-weight:600;font-size:18px;line-height:1.35;color:var(--ink);margin-top:2px;transition:color .4s ease}
+.at2 .rec .rr.x b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:3px}
+.rec .stamp{display:inline-block;margin-top:16px;border:3px solid var(--red);color:var(--red);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:14px;padding:6px 12px;transform:rotate(-3deg)}
+.way .wd{font-weight:500;font-size:15px;line-height:1.35;color:var(--muted);margin-top:-6px}
+/* review fixes, 20 Nov 2026: what the award says, the timeline key, bigger small text */
+.cd.cmp .row.aw{border-top:1.5px solid var(--rule);margin-top:5px;padding-top:4px}
+.cd.cmp .row.aw span{color:var(--ink);font-weight:700}
+.cd.cmp .row.aw b{color:var(--ink)!important}
+.qs .qkey{flex:0 0 100%;text-align:center;font-weight:600;font-size:14px;color:var(--red)}
+.qs{top:452px}
+.cd .l{font-size:13px}
+.cd.cmp .row span{font-size:14px}
+.flow .fs .fd{font-size:16.5px}
+.pc .pi span{font-size:15px}
+.tline .tm{font-size:15px}
+.wd{font-size:15.5px}
+.srcs{font-size:12.5px;line-height:1.4;top:168px}
+.slide:has(.row.aw) .zv{height:262px}
+.slide:has(.row.aw) .cards{top:474px}
+.slide:has(.row.aw) .call{top:636px}
+
+/* round 3 (20 Nov 2026): the linking hub, by hand, the teaching loop, the twelve outcomes */
+.hub{position:absolute;left:96px;right:96px;top:200px;height:380px;display:grid;gap:16px 26px;
+  grid-template-columns:1fr 280px 1fr;grid-template-rows:repeat(3,1fr);grid-template-areas:"a hc b" "c hc d" "e hc f"}
+.hub .hc{grid-area:hc;align-self:center;justify-self:center;width:250px;height:250px;border-radius:50%;background:var(--ink);color:var(--paper);
+  display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-family:var(--display);font-weight:900;font-size:24px;line-height:1.15}
+.hub .sp{border:2.5px solid var(--ink);background:var(--card);padding:10px 16px;font-weight:500;font-size:17px;line-height:1.35;display:flex;flex-direction:column;justify-content:center}
+.hub .sp b{font-weight:800;font-size:19px;color:var(--red);margin-bottom:2px}
+.hand2{position:absolute;left:96px;right:96px;top:226px;display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.hand2 .hs{border-top:3px solid var(--ink);padding-top:14px}
+.hand2 .hs .big{font-family:var(--display);font-weight:900;font-size:76px;line-height:1;color:var(--red)}
+.hand2 .hs .lb{font-weight:600;font-size:21px;line-height:1.35;color:var(--ink);margin-top:10px;max-width:24ch}
+.flow.t4{grid-template-columns:repeat(4,1fr);top:226px}
+.loopback{position:absolute;left:400px;width:470px;top:440px;height:56px;overflow:visible}
+.o12{position:absolute;left:96px;right:96px;top:214px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.o12 .og{border-top:3px solid var(--ink);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.o12 .oh{font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:13px;color:var(--muted);margin-bottom:2px}
+.o12 span{border:2px solid var(--ink);background:var(--card);padding:7px 12px;font-weight:600;font-size:18px}
+.slide[data-i="7"] h2,.slide[data-i="9"] h2{max-width:none;white-space:nowrap}
+
+/* ---------- how the coding runs: batch, audit, stops, fixes (runner_data.js) ---------- */
+.bq{position:absolute;left:96px;top:226px;display:grid;grid-template-columns:repeat(8,50px);gap:8px}
+.aq{position:absolute;left:96px;top:214px;display:flex;flex-direction:column;gap:26px}
+.aq .bk{display:grid;grid-template-columns:repeat(8,30px);gap:6px}
+.bq i,.aq i{position:relative;display:block;border:2.5px solid var(--ink);background:transparent;
+  transition:background .35s ease,border-color .35s ease;transition-delay:calc(var(--k,0) * 22ms)}
+.bq i{width:50px;height:50px} .aq i{width:30px;height:30px;background:var(--ink)}
+.at1 .bq i{background:var(--ink)}
+.bq i svg{position:absolute;inset:9px;opacity:0;transition:opacity .3s ease;transition-delay:calc(var(--k,0) * 22ms)}
+.at2 .bq i svg{opacity:1}
+#p4-audit.at3 .aq i.pick{background:var(--red);border-color:var(--red)}
+.steps{position:absolute;left:600px;right:96px;top:214px;display:flex;flex-direction:column;gap:14px}
+#p4-audit .steps{left:560px;top:206px;gap:11px}
+.steps .st{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:baseline;border-top:2.5px solid var(--ink);padding-top:9px}
+.steps .st b{font-family:var(--display);font-weight:900;font-size:28px;line-height:1;color:var(--ink)}
+.steps .st > div{font-weight:600;font-size:19px;line-height:1.3;color:var(--ink)}
+#p4-audit .steps .st > div{font-size:18px}
+.steps .st small{display:block;font-weight:500;font-size:16px;line-height:1.35;color:var(--muted);margin-top:4px}
+.steps .st em{font-style:normal;font-weight:700;color:var(--red)}
+.fbar{position:absolute;left:96px;right:96px;top:560px}
+.fbar .bar{height:22px;background:var(--rule)} .fbar .bar i{display:block;height:100%;background:var(--ink)}
+.fbar .lbl{display:flex;justify-content:space-between;margin-top:10px;font-weight:500;font-size:18px;color:var(--muted)}
+.fbar .lbl b{font-weight:700;color:var(--ink)}
+ul.bullets.stopl{position:absolute;left:96px;width:560px;top:210px;margin:0}
+ul.bullets.stopl li{font-size:21px;line-height:1.35;margin-top:18px}
+.then{position:absolute;left:720px;right:96px;top:206px;display:flex;flex-direction:column;gap:14px}
+.then .th{font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:var(--muted)}
+.then .tb{position:relative;border:2.5px solid var(--ink);padding:12px 16px;font-weight:600;font-size:18.5px;line-height:1.32;color:var(--ink)}
+.then .tb:not(:last-child)::after{content:"";position:absolute;left:28px;bottom:-15px;border-top:11px solid var(--ink);border-left:7px solid transparent;border-right:7px solid transparent}
+.then .tb.hot{border-color:var(--red);color:var(--red)}
+.ub.ubx{top:206px;gap:20px}
+.ub.ubx .r{grid-template-columns:330px 56px 1fr}
+.ub.ubx .ex{font-weight:500;font-size:16.5px;line-height:1.38;color:var(--muted)}
+.ub.ubx .r.mute .t,.ub.ubx .r.mute .n{color:var(--muted)}
+
+/* ---------- how the codebook was written (codebook_data.js) ---------- */
+.kf{position:absolute;left:96px;top:216px;width:500px}
+.kg{position:relative;display:grid;grid-template-columns:repeat(77,1fr);gap:1px}
+.kg i{display:block;height:8px;background:color-mix(in srgb,var(--rule) 55%,transparent)}
+.kg i.f{background:color-mix(in srgb,var(--ink) 32%,transparent)}
+.kg i.k{background:color-mix(in srgb,var(--ink) 32%,transparent);transition:background .3s ease 2.2s}
+.at1 .kg i.k{background:var(--red)}
+.kg .scan{position:absolute;top:-7px;bottom:-7px;left:0;width:calc((100% - 76px) / 77 + 4px);margin-left:-2px;
+  background:color-mix(in srgb,var(--red) 28%,transparent);opacity:0;transition:left 2.2s ease-in-out,opacity .2s ease}
+.at1 .kg .scan{opacity:1;left:calc((100% - 76px) / 77 * var(--c) + var(--c) * 1px)}
+.kl{margin-top:18px;font-weight:500;font-size:18px;color:var(--muted)} .kl b{color:var(--ink);font-weight:700}
+.fcol{position:absolute;left:640px;right:96px;top:206px}
+.fcol .fh,.fcol .fr{display:grid;grid-template-columns:40px 150px 64px 1fr;gap:14px;align-items:center}
+.fcol .fh{font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:12.5px;color:var(--muted);
+  padding-bottom:8px;border-bottom:2.5px solid var(--ink)}
+.fcol .fh span:first-child{grid-column:span 2} .fcol .fh span:nth-child(2){text-align:right}
+.fcol .fr{height:56px;border-bottom:1px solid var(--rule)}
+.fcol .fr b{font-family:var(--display);font-weight:900;font-size:36px;line-height:1;color:var(--ink)}
+.fcol .bar{display:block;height:18px} .fcol .bar i{display:block;height:100%;background:var(--ink)}
+.fcol .n{font-weight:600;font-size:17px;color:var(--muted);text-align:right}
+.fcol .m{position:relative;height:30px}
+.fcol .m em,.fcol .m s{position:absolute;left:0;top:0;line-height:30px;transition:opacity .35s ease;transition-delay:calc(var(--k,0) * 160ms)}
+.fcol .m em{font-style:normal;font-family:var(--display);font-weight:900;font-size:30px;color:var(--red)}
+.fcol .m s{text-decoration:none;font-weight:600;font-size:18.5px;color:var(--ink);white-space:nowrap;opacity:0}
+.at4 .fcol .m em{opacity:0} .at4 .fcol .m s{opacity:1}
+.fcol .fr.odd b,.fcol .fr.odd .n{color:var(--muted)} .fcol .fr.odd .bar i{background:var(--muted)}
+.at4 .fcol .fr.odd .m em{opacity:1} .fcol .fr.odd .m s{left:34px;color:var(--muted)}
+#ch-rules .s1{transition:opacity .4s ease} #p4-settle:not(.at1) #ch-rules .s1{opacity:0}
+#p4-compare .call{top:592px}
+/* my own path to AI (part 1) */
+#p1-path .flow.t4{top:236px}
+.bounds{position:absolute;left:96px;right:96px;top:474px;border:2.5px solid var(--ink);padding:16px 24px 18px}
+.bounds .bh{font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:var(--muted);margin-bottom:6px}
+.bounds p{position:relative;margin:10px 0 0;padding-left:26px;font-weight:600;font-size:21px;line-height:1.3;color:var(--ink)}
+.bounds p::before{content:"";position:absolute;left:0;top:9px;width:11px;height:11px;background:var(--red)}
+
+/* ---------- one award, start to finish (P3.7, #p3-award): FINRA's row fills in as the walk goes,
+   then the whole award, each part coloured by who read it ---------- */
+#p3-award .zv{transition:opacity .5s ease}
+#p3-award.at8 .zv{opacity:0}
+.arow{position:absolute;left:96px;right:96px;top:516px;display:grid;grid-template-columns:150px 120px 200px 1fr;
+  border:2.5px solid var(--ink);background:var(--card)}
+.arow > div{display:flex;flex-direction:column;gap:5px;padding:9px 14px 11px;border-left:1.5px solid var(--rule);transition:background .3s ease}
+.arow > div:first-child{border-left:0}
+.arow > div.now{background:color-mix(in srgb,var(--red) 10%,transparent)}
+.arow .h{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.12em;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.arow .h em{display:inline-flex;align-items:center;gap:5px;font-style:normal;color:var(--ink);letter-spacing:.08em}
+.arow .h em svg{width:14px;height:14px}
+.arow .v{font-weight:700;font-size:22px;line-height:1.2;color:var(--ink);min-height:27px;white-space:nowrap}
+.arow .v.sm{font-size:19px;line-height:27px}
+.arow .c{color:var(--red)}
+.arow .old{transition:color .3s ease}
+#p3-award.at6 .arow .old{color:var(--muted);font-weight:500;text-decoration:line-through}
+.arow .ok{position:absolute;right:-18px;top:-18px;width:36px;height:36px;border-radius:50%;background:var(--ink);display:block}
+.arow .ok svg{position:absolute;inset:8px}
+.ov{position:absolute;left:96px;right:96px;top:186px;height:316px;display:flex;justify-content:center;gap:24px;
+  opacity:0;transform:scale(1.45);transform-origin:50% 45%;transition:opacity .45s ease,transform .9s ease;pointer-events:none}
+#p3-award.at8 .ov{opacity:1;transform:none}
+.ov .op{position:relative;flex:none;align-self:center;background:#fff;box-shadow:0 0 0 1px var(--rule)}
+.ov .op img{display:block;width:100%;height:100%;opacity:.5}
+.ov .ob{position:absolute;border:2px solid;opacity:0;transition:opacity .4s ease}
+.ov .ob.p{border-color:#86857F;background:color-mix(in srgb,#86857F 30%,transparent);transition-delay:.8s}
+.ov .ob.c{border-color:var(--red);background:color-mix(in srgb,var(--red) 38%,transparent);transition-delay:1.4s}
+#p3-award.at8 .ov .ob{opacity:1}
+.ov .ck{position:absolute;right:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--ink);
+  opacity:0;transition:opacity .3s ease 2s}
+#p3-award.at8 .ov .ck{opacity:1}
+.ov .ck svg,.key3 i.k svg{position:absolute;inset:4px}
+.key3{display:flex;justify-content:center;gap:40px;font-size:19px}
+.key3 span{display:inline-flex;align-items:center;gap:10px}
+.key3 i{position:relative;display:inline-block;width:26px;height:18px;border:2px solid}
+.key3 i.p{border-color:#86857F;background:color-mix(in srgb,#86857F 30%,transparent)}  /* parser grey, Claude red (Ryan, 5 Dec 2026) */
+.key3 i.c{border-color:var(--red);background:color-mix(in srgb,var(--red) 38%,transparent)}
+.key3 i.k{width:22px;height:22px;border:0;border-radius:50%;background:var(--ink)}
+
+/* finding the rules (#p3-decode): step 2 zooms from the grid into the fees column, real codes in file order */
+.kg{transition:transform .7s ease,opacity .5s ease;transform-origin:calc((100% - 76px) / 77 * var(--c,52) + var(--c,52) * 1px) 40%}
+.at2 .kg{transform:scale(5);opacity:0}
+.kf .kl{transition:opacity .4s ease}
+.kz{position:absolute;top:-10px;left:calc((100% - 76px) / 77 * var(--c,52) + var(--c,52) * 1px - 70px);width:150px;
+  border:2.5px solid var(--ink);background:var(--card);opacity:0;transform:scale(.25);transform-origin:50% 0;
+  transition:opacity .4s ease .25s,transform .6s ease .2s;
+  height:300px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.at2 .kz{opacity:1;transform:none}
+.kz .kzh{padding:8px 0;text-align:center;font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:15px;
+  color:var(--paper);background:var(--red)}
+.kz i{display:block;height:27px;line-height:27px;text-align:center;font-style:normal;font-family:var(--display);font-weight:900;
+  font-size:22px;color:var(--ink);border-top:1px solid var(--rule)}
+
+/* why trust it (#p4-trust): each worry and its test */
+.wt{position:absolute;left:96px;right:96px;top:214px}
+.wt .wh,.wt .wr{display:grid;grid-template-columns:380px 1fr;gap:32px;align-items:baseline}
+.wt .wh{font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:var(--muted);padding-bottom:8px;
+  border-bottom:2.5px solid var(--ink)}
+.wt .wr{padding:16px 0 17px;border-bottom:1px solid var(--rule)}
+.wt .wr b{font-weight:700;font-size:23px;line-height:1.25;color:var(--red)}
+.wt .wr > span{font-weight:500;font-size:19px;line-height:1.4;color:var(--ink)}
+.wt .wr em{font-style:normal;font-weight:700;color:var(--red)}
+
+/* who was right (#p4-who): percents, one square per difference */
+.ub.ubp{top:208px;gap:20px}
+.ub.ubp .r{grid-template-columns:440px 86px 1fr}
+.ub.ubp .t{font-size:20px}
+.ub.ubp .sq i{width:10px;height:10px}
+
+/* the overview's key: unshaded text has no column in the file */
+.key3{gap:30px}
+.key3 i.n{border-color:var(--rule);background:#fff}
+
+/* part 5 from the coded file: square legend keys, the AdvisorLaw card, the IR slide's table */
+.legend i.sq{width:14px;height:14px} .legend i.sq.ink{background:var(--ink)} .legend i.sq.mut{background:var(--muted)}
+.legend i.sq.red{background:var(--red)} .legend i.sq.red2{background:#DD8A8A} .legend i.sq.lt{background:var(--rule)}
+.fcard{position:absolute;right:96px;width:400px;top:206px;border:2.5px solid var(--ink);background:var(--card);padding:16px 22px 18px}
+.fcard .fh{font-family:var(--display);font-weight:900;font-size:30px;line-height:1;color:var(--red);margin-bottom:6px}
+.fcard p{margin:8px 0 0;font-weight:500;font-size:16.5px;line-height:1.35;color:var(--ink)}
+.fcard p b{font-weight:700}
+#p5-become .wt .wr b{color:var(--ink)} #p5-become .wt .wr.hot b{color:var(--red)}
+#p5-disc .cf{transition:opacity .5s ease} #p5-disc:not(.at1) .cf{opacity:0}
+
+/* part 5 rebuilt around record clearing (24 Nov 2026) */
+#p5-when .mk1,#p5-when .mk2,#p5-when .mk3{transition:opacity .5s ease}
+#p5-when:not(.at1) .mk1,#p5-when:not(.at2) .mk2,#p5-when:not(.at3) .mk3{opacity:0}
+#p5-how .flow .fs .fd em{font-style:normal;font-weight:700;color:var(--red)}
+#p5-how .flow{top:236px}
+.bc{position:absolute;left:96px;top:214px;width:420px;background:#fff;border:1.5px solid var(--rule);border-radius:6px;padding:18px 22px 20px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.bc .bch{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #1f4e79;padding-bottom:8px}
+.bc .bch span{font-weight:800;font-size:22px;color:#1f4e79;letter-spacing:.2px}
+.bc .bch em{font-style:normal;font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.bc .bcn{font-weight:700;font-size:22px;color:var(--ink);margin-top:12px}
+.bc .bcn small{display:block;font-weight:500;font-size:15px;color:var(--muted);margin-top:2px}
+.bc .bcs{font-weight:700;font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin-top:16px;padding-bottom:4px;border-bottom:1px solid var(--rule)}
+.bc .bcr{display:flex;justify-content:space-between;font-weight:500;font-size:17px;color:var(--ink);padding:7px 0;border-bottom:1px solid #eee}
+.bc .bcr.hot span:first-child{color:var(--red);font-weight:700}
+#p5-record.at2 .bc .bcr.hot{background:color-mix(in srgb,var(--red) 9%,transparent)}
+.bl{position:absolute;left:580px;right:96px;top:214px;display:flex;flex-direction:column;gap:16px}
+.bl .bi{border-top:2.5px solid var(--ink);padding-top:9px}
+.bl .bi b{display:block;font-weight:700;font-size:21px;line-height:1.25;color:var(--ink)}
+.bl .bi div{font-weight:500;font-size:17px;line-height:1.38;color:var(--muted);margin-top:3px}
+/* backup "Do brokers win more often now?": the line without record clearing shows at step 2 */
+#p5-winrate .nr{transition:opacity .5s ease}
+#p5-winrate:not(.at2) .nr{opacity:0}
+#p5-bc .nf,#p5-bc .pre{transition:opacity .5s ease}
+#p5-bc:not(.at2) .nf{opacity:0}
+#p5-bc.at3 .pre{opacity:.25}
+
+/* 4 Dec 2026: the audit slides (p4-models, p4-final) and the flag badge on slides whose message changed with the full data */
+.draft.flag{color:var(--red);border-color:var(--red)}
+.mdl{position:absolute;left:96px;right:96px;top:208px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px 24px}
+.mdl .mdl-c{background:var(--card);border:2.5px solid var(--ink);padding:14px 18px 16px;display:flex;flex-direction:column;gap:6px}
+.mdl .mdl-c.hot{border-color:var(--red)}
+.mdl .mdl-m{font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:13px;color:var(--red)}
+.mdl .mdl-t{font-weight:700;font-size:21px;line-height:1.2;color:var(--ink)}
+.mdl .mdl-x{font-weight:500;font-size:16px;line-height:1.38;color:var(--muted)}
+#p4-final .fx{opacity:0;transition:opacity .4s ease}
+#p4-final.at2 .fx{opacity:1}
+
+/* 5 Dec 2026: the part headings are gone (Ryan); this keeps every title where it sat under one, so nothing below moves */
+.content:not(:has(> .kicker))::before{content:"\00a0";display:block;font-weight:500;font-size:15px;letter-spacing:.2em}
+/* four paper cards (the gender paper added) */
+.pcards .pcard{padding:18px 18px 20px}
+.pcards .pcard .q{font-size:21px}
+.pcards .pcard .find{font-size:16.5px;line-height:1.4}
+/* slide 9: eight questions, the four papers' follow-ups on top and the four new ones below (5 Dec 2026) */
+.qs.qs4 .q{flex:0 0 calc((100% - 48px) / 4);font-size:16px}
+/* slide 12: the test line runs to two lines, so it sits under the loop arrow (5 Dec 2026) */
+#p4-teach .call{top:540px}
+
+/* part 5 around record clearing (5 Dec 2026): the four old questions, the rules, what it taps into, the panels */
+.q4{position:absolute;left:96px;right:96px;top:192px;display:grid;grid-template-columns:repeat(4,1fr);gap:30px}
+.q4 .qc{border-top:3px solid var(--ink);padding-top:10px}
+.q4 .qh{font-weight:700;font-size:20px;line-height:1.2;color:var(--ink);height:54px}
+.q4 .qchart{position:relative;height:244px}
+.q4 .qchart svg{width:100%;height:100%;overflow:visible;display:block} .q4 .qchart svg text{font-family:var(--sans)}
+.q4 .qv{font-weight:600;font-size:16px;line-height:1.35;color:var(--red);margin-top:8px}
+.wt.w3 .wh,.wt.w3 .wr{grid-template-columns:320px 210px 1fr;gap:28px}
+.wt.w3 .wr b{font-size:21px;color:var(--ink)} .wt.w3 .wr.hot b{color:var(--red)}
+.wt.w3 .wr i{font-style:normal;font-weight:500;font-size:15.5px;line-height:1.35;color:var(--muted)}
+.wt.w3 .wr > span{font-size:18.5px}
+#p5-rules .wt .wh,#p5-rules .wt .wr{grid-template-columns:84px 1fr}
+#p5-rules .wt .wr{padding:12px 0 13px}
+#p5-rules .wt .wr b{color:var(--ink)} #p5-rules .wt .wr.hot b{color:var(--red)}
+.legend i.ln{background:var(--muted)}
+#ch-gender .gl{transition:opacity .4s ease} #p5-gender:not(.at3) #ch-gender .gl{opacity:0}
+#ch-rp16 .gl,#ch-atty .gl{transition:opacity .4s ease} #p5-rp16:not(.at2) #ch-rp16 .gl,#p5-atty:not(.at2) #ch-atty .gl{opacity:0}
+#p5-token .mk3{transition:opacity .5s ease} #p5-token:not(.at2) .mk3{opacity:0}
+/* first, get every award (#p3-get, 5 Dec 2026): three cards, then the award page beside its text file in the same place */
+#p3-get .ways{transition:opacity .45s ease}
+#p3-get.at4 .ways{opacity:0}
+.gx{position:absolute;left:96px;right:96px;top:206px}
+.gx .gl{font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:14px;color:var(--muted);margin:0 0 8px}
+.gx .gpg{position:relative;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--rule);margin-bottom:24px}
+.gx .gpg img{position:absolute;display:block;max-width:none}
+.gx .gtx{padding:14px 20px;background:#fff;box-shadow:0 0 0 1px var(--rule);font-weight:500;font-size:20px;line-height:1.5;
+  color:var(--ink);white-space:pre-line}
+.gx .gtx b{color:var(--red);font-weight:700}
+#p3-get .way .wd{min-height:61px}
+/* slide 15 (Rea): the parser's steps (1-3) highlight in grey, Claude's from step 4 in red, as on the overview (Ryan, 6 Dec 2026) */
+#p3-award:not(.at4) .zv .zhl.cur{border-color:#86857F;background:color-mix(in srgb,#86857F 16%,transparent)}
+#p3-award:not(.at4) .arow > div.now{background:color-mix(in srgb,#86857F 22%,transparent)}
+/* part 5 as one story (Ryan, 7 Dec 2026) */
+/* slide "the forum itself has fundamentally changed": at click 2 the bars fade and the line of the other disputes shows */
+#p5-mix .mb,#p5-mix .mtr{transition:opacity .5s ease}
+#p5-mix .mtr{opacity:0}
+#p5-mix.at2 .mtr{opacity:1}
+#p5-mix.at2 .mb{opacity:.22}
+#p5-mix.at2 .rr{opacity:.06}
+/* the two questions */
+.q2{position:absolute;left:96px;right:96px;top:236px;display:grid;grid-template-columns:1fr 1fr;gap:64px}
+.q2 .qq{border-top:3px solid var(--ink);padding-top:14px}
+.q2 .qq b{display:block;font-family:var(--display);font-weight:900;font-size:52px;line-height:1;color:var(--red)}
+.q2 .qq .qt{font-weight:700;font-size:30px;line-height:1.22;color:var(--ink);margin-top:12px}
+.q2 .qq .qd{font-weight:500;font-size:19px;line-height:1.42;color:var(--muted);margin-top:14px}
+/* the worked examples: the problem, why it matters, FINRA's fix, what happened on the left; the chart on the right */
+.gm{position:absolute;left:96px;top:206px;width:496px}
+.gm .gr{border-top:2px solid var(--ink);padding:8px 0 11px}
+.gm .gr .gk{font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:var(--muted)}
+.gm .gr .gt{font-weight:500;font-size:17.5px;line-height:1.38;color:var(--ink);margin-top:4px}
+.gm .gr .gt em{font-style:normal;font-weight:700;color:var(--red)}
+.gm .gr.hot{border-top-color:var(--red)} .gm .gr.hot .gk{color:var(--red)}
+#p5-token .mk4,#p5-panels .mk3,#p5-panels .mk4{transition:opacity .5s ease}
+#p5-token:not(.at3) .mk4,#p5-panels:not(.at2) .mk3,#p5-panels:not(.at3) .mk4{opacity:0}
+#p5-become .call{top:594px}   /* two-line calls (7 Dec 2026) */
+#p5-next ul.bullets li{font-size:21px;line-height:1.32;margin-top:15px}   /* six bullets, Ryan's longer text (7 Dec 2026) */
+#p5-shift .sb{transition:opacity .5s ease}   /* what the requests were about (7 Dec 2026): each click keeps the years its call is about */
+#p5-shift.at1:not(.at2) .sb:not(.sk){opacity:.18}
+#p5-shift.at2:not(.at3) .sb:not(.sw){opacity:.18}
+#p5-shift.at3:not(.at4) .sb:not(.sx){opacity:.18}
+/* $1 claims and random panels: every row shows from the start, the current click's row in full ink; the panels call (click 4)
+   brings them all back (7 Dec 2026) */
+#p5-token .gm .gr,#p5-panels .gm .gr{transition:opacity .4s ease}
+#p5-token .gm .gr:not(.now),#p5-panels .gm .gr:not(.now){opacity:.3}
+#p5-panels.at4 .gm .gr{opacity:1}
+/* the outside check's comparisons as squares, right of the headline number (7 Dec 2026) */
+.nn-wf{position:absolute;left:640px;top:236px}
+/* cover: a fan of the Rea award's pages in place of the template's ghost numeral (7 Dec 2026) */
+.cover .fan{position:absolute;right:-150px;bottom:-330px;width:560px;height:640px;pointer-events:none}
+.cover .fan img{position:absolute;width:290px;opacity:.1;transform-origin:50% 100%}
+.cover .fan img:nth-child(1){left:10px;top:120px;transform:rotate(-15deg)}
+.cover .fan img:nth-child(2){left:90px;top:70px;transform:rotate(-6deg)}
+.cover .fan img:nth-child(3){left:170px;top:50px;transform:rotate(3deg)}
+.cover .fan img:nth-child(4){left:250px;top:70px;transform:rotate(12deg);opacity:.14}
+/* 8 Dec 2026 (Ryan's cuts) ------------------------------------------------------------------------------------------ */
+/* slide "ways to extend the file": click 4 adds what each way does in the build (took in "using a parser and Claude together") */
+#p3-ways .way .wu{margin-top:4px;border-top:1.5px solid var(--rule);padding-top:10px;font-weight:600;font-size:16px;line-height:1.38;color:var(--red)}
+/* slide "does AI code differently from people?": the blind test's two numbers above the who-was-right rows */
+#p4-blind .bigline{top:202px;gap:72px}
+#p4-blind .bigline .big{font-size:60px}
+#p4-blind .bigline .lb{font-size:19px;max-width:30ch}
+#p4-blind .ub.ubp{top:306px;gap:16px}
+/* slide "is AI robust to model changes?": the big number clears the second card */
+#p4-consist .cn-big{top:500px}
+/* slide "what else should we worry about?": four boxes, the ask in red */
+.lims{position:absolute;left:96px;right:96px;top:206px;display:grid;grid-template-columns:1fr 1fr;gap:26px 28px}
+.lim{border:2.5px solid var(--ink);background:var(--card);padding:20px 24px 22px;min-height:150px}
+.lim .lh{font-weight:700;font-size:23px;line-height:1.25;color:var(--ink)}
+.lim .ld{font-weight:500;font-size:18px;line-height:1.4;color:var(--muted);margin-top:10px}
+.lim .ld em{font-style:normal;font-weight:700;color:var(--red)}
+.lim.hot{border-color:var(--red);box-shadow:0 0 0 2px var(--red)} .lim.hot .lh{color:var(--red)}
+/* slide "what's next?": three boxes of new data, then the line on refining */
+#p5-next .ways{top:190px}
+#p5-next .way{min-height:300px}
+#p5-next .way .wn{font-size:23px;line-height:1.22;letter-spacing:0;text-transform:none;color:var(--ink)}
+#p5-next .way .wl{font-size:18px;line-height:1.42;color:var(--muted)}
+#p5-next .call{top:560px}
+/* slide "how does a FINRA case run?": the line on publishing sits under the steps, clear of the progress bar */
+#p2-run .call{top:476px}
