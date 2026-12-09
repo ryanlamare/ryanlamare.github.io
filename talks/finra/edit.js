@@ -31,7 +31,9 @@
       for (const f of FORMS) {
         const before = f(e.before), after = f(e.after);
         // sent again after it was saved: every copy of the old text sits inside the new text (5 Dec 2026)
-        if (after && sec.includes(after) && count(sec, before) === count(sec, after) * count(after, before)) { already++; return; }
+        // 9 Dec 2026: and the new text sits there once, so an edit whose old text is gone is not dropped just because its
+        // new text (a word, say) appears elsewhere on the slide; it goes to EDITS_PENDING.md instead
+        if (after && count(sec, after) === 1 && count(sec, before) === count(after, before)) { already++; return; }
         if (count(sec, before) === 1) { src = src.slice(0, start) + sec.split(before).join(after) + src.slice(end); applied++; return; }
       }
       pending.push(e);
