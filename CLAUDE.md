@@ -97,6 +97,16 @@ date, and writes nothing — useful before committing.
 
 After a push, confirm the Action went green; it commits the rebuilt PDF itself.
 
+## Talks
+
+`talks/finra/` is the DI talk deck (LSE Digital Innovation Speaker Series, 12 Jan 2027), added 9 Dec 2026. It is
+unlisted like `exec/`, its page carries noindex, and `talks/` has no index. **It is a copy:** the deck lives in the
+research repo (`~/research/finra_analysis/talk/deck`, private), whose `build/site_sync.py push` copies the files the
+page loads here and pushes. Ryan edits its text live with `?edit`: the deck's own `edit.js` (not `/edit.js`, which would
+save the page as drawn and freeze its charts) places each edit and commits `talks/finra/index.html` through the GitHub
+API with the token `/edit.js` keeps in the browser. `site_sync.py pull` carries those edits back. Never edit the
+copy here by hand: change the research repo and push, after a pull.
+
 ## Teaching decks
 
 Slides are hand-written HTML, one self-contained file per deck, under
