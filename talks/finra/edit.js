@@ -53,10 +53,15 @@
   const fromB64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
   const api = (c, path) => `https://api.github.com/repos/${c.owner}/${c.repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
   const hdr = c => ({ Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' });
+  /* a token error lets the page ask for a new token and save again, keeping what was typed (15 Dec 2026: the saved
+     token expired mid-edit). 401: a token GitHub no longer knows; fine-grained tokens expire, after 30 days by default */
+  const tokenErr = m => Object.assign(new Error(m), { token: true });
+  const EXPIRED = 'GitHub no longer accepts the saved token (401); it has most likely expired';
   async function ghGet(c, path) {                  // the time stamp keeps a cached copy from coming back
     const r = await fetch(`${api(c, path)}?ref=${encodeURIComponent(c.branch)}&t=${Date.now()}`, { headers: hdr(c) });
     if (r.status === 404) return { sha: null, text: '' };
-    if (r.status === 401 || r.status === 403) throw new Error(`GitHub refused the token (${r.status})`);
+    if (r.status === 401) throw tokenErr(EXPIRED);
+    if (r.status === 403) throw tokenErr('GitHub would not let the saved token read the deck (403)');
     if (!r.ok) throw new Error(`GitHub read failed (${r.status})`);
     const j = await r.json();
     return { sha: j.sha, text: fromB64(j.content) };
@@ -66,6 +71,8 @@
     if (sha) body.sha = sha;
     const r = await fetch(api(c, path), { method: 'PUT', headers: hdr(c), body: JSON.stringify(body) });
     if (r.status === 409) return false;            // changed on GitHub since it was read: read it again
+    if (r.status === 401) throw tokenErr(EXPIRED);
+    if (r.status === 403 || r.status === 404) throw tokenErr(`The saved token can read the site but not write to it (${r.status}); it needs Contents: Read and write on ryanlamare.github.io`);
     if (!r.ok) throw new Error(`GitHub save failed (${r.status})`);
     return true;
   }
@@ -133,6 +140,7 @@
   bar.id = 'edbar';
   bar.innerHTML = '<span class="msg"></span><button class="ed" data-a="prev" title="Step back">&#9664;</button>' +
     '<button class="ed" data-a="next" title="Step forward">&#9654;</button><button class="ed hot" data-a="save">Save</button>' +
+    (SITE ? '<button class="ed" data-a="token" title="Paste a new GitHub token">Token</button>' : '') +
     '<button data-a="edit">Edit</button>';
   document.body.appendChild(bar);
   const msg = (t, ms) => { const m = bar.querySelector('.msg'); m.textContent = t; m.style.display = t ? 'block' : 'none';
@@ -140,15 +148,18 @@
 
   /* On the site without a token in this browser, the bar offers only Connect: a visitor who adds ?edit can change
      nothing, since a save needs a token with write access to the site repo. */
+  /* the token is kept under the key the site's own /edit.js uses, so a new one here serves both editors */
+  function askToken(lead) {
+    const t = (prompt((lead || '') + 'Paste a GitHub token: fine-grained, ryanlamare.github.io only, Contents: Read and write ' +
+      '(github.com/settings/tokens?type=beta). It stays in this browser only.') || '').trim();
+    if (!t) return false;
+    let c = {}; try { c = JSON.parse(localStorage.getItem(GH)) || {}; } catch (e) { /* none saved */ }
+    localStorage.setItem(GH, JSON.stringify(Object.assign({ owner: 'ryanlamare', repo: 'ryanlamare.github.io', branch: 'main' }, c, { token: t })));
+    return true;
+  }
   if (SITE && !cfg().token) {
     bar.innerHTML = '<span class="msg"></span><button data-a="connect">Connect</button>';
-    bar.addEventListener('click', () => {
-      const t = (prompt('Paste the GitHub token the site editor uses. It stays in this browser only.') || '').trim();
-      if (!t) return;
-      let c = {}; try { c = JSON.parse(localStorage.getItem(GH)) || {}; } catch (e) { /* none saved */ }
-      localStorage.setItem(GH, JSON.stringify(Object.assign({ owner: 'ryanlamare', repo: 'ryanlamare.github.io', branch: 'main' }, c, { token: t })));
-      location.reload();
-    });
+    bar.addEventListener('click', () => { if (askToken()) location.reload(); });
     return;
   }
 
@@ -168,7 +179,8 @@
     msg(on ? 'Click any text to change it. Blue outline = changed, not saved yet' : '', 3500);
   }
   let saving = false;
-  function save() {
+  function save(retried) {
+    retried = retried === true;                     // a click or a key passes an event, never true
     if (saving) return;                             // one save at a time
     const els = changed();
     const edits = els.map(el => ({ slide: +el.dataset.ed, before: orig.get(el), after: clean(el) }));
@@ -185,7 +197,12 @@
           msg(r.pending.length ? `Saved ${n}; ${r.pending.length} could not be placed and went to EDITS_PENDING.md for Claude`
             : `Saved ${n}. Live in about a minute`, r.pending.length ? 0 : 6000);
         })
-        .catch(err => { saving = false; msg('Save failed: ' + err.message); });
+        .catch(err => {
+          saving = false;
+          // a refused token: take a new one now and try once more, so nothing typed is lost to a reload
+          if (err.token && !retried && askToken(err.message + '. Your edits are still on the page.\n\n')) { save(true); return; }
+          msg('Save failed: ' + err.message + (err.token ? '. Press Token to paste a new one; your edits are still here' : ''));
+        });
       return;
     }
     fetch('/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ edits }) })
@@ -204,7 +221,8 @@
     if (b) {
       e.stopImmediatePropagation();
       ({ edit: () => { if (on && changed().length && !confirm('Leave edit mode without saving?')) return; setMode(!on); },
-         prev: () => key('ArrowLeft'), next: () => key('ArrowRight'), save })[b.dataset.a]();
+         prev: () => key('ArrowLeft'), next: () => key('ArrowRight'), save: () => save(),
+         token: () => { if (askToken()) msg('Token saved. Press Save', 4000); } })[b.dataset.a]();
       return;
     }
     if (on) e.stopImmediatePropagation();          // clicks place the cursor instead of turning the slide
