@@ -388,6 +388,19 @@ Failure to Pay Wages <b>Tjmely</b> Upon Termination.</div>
   </div>
 </section>
 
+<!-- P4.17 · the same awards in one win model, coded by hand and by Claude (Ryan's idea, 18 Dec 2026; build/p4_same.py ->
+     same_data.js, AUD.same, from analysis/data/derived key_clean, keyera_clean and blind_check/unblinded.csv). Firth logit for
+     any award and for a money award, average marginal effects with 95% bootstrap intervals; Claude's flagged corrections stand,
+     as on the blind-test slide. Ink = the hand-coded file; red = Claude, from click 1; click 2 = the blind check's rulings on
+     the cells the two files still differ on -->
+<section class="slide content" id="p4-same">
+  <h2>does ai change the findings?</h2>
+  <div class="lead2">I ran one win model twice on the same <span data-au="same.n"></span> awards from <span data-au="same.issued"></span>, with the hand-coded answers and with Claude's</div>
+  <div class="chartbox" id="ch-same" style="bottom:150px"></div>
+  <div class="call" data-only="1">Claude's answers move no estimate by more than <b><span data-au="same.summary.max_gap" data-fix="0"></span> points</b>, and the sample's margin of error is about <span data-au="same.summary.median_halfwidth" data-fix="0"></span> points</div>
+  <div class="call" data-step="2">Where the files still differ, the blind check sides with <b>Claude on <span data-au="same.trace.claude_right"></span> of <span data-au="same.trace.cells"></span> answers</b> and with the hand coders on <span data-au="same.trace.hand_right"></span></div>
+</section>
+
 <!-- P4.17 · what to worry about: four boxes, the last one the ask (Ryan, 8 Dec 2026: was the deck's only all-text slide) -->
 <section class="slide content" id="p4-limits">
   <h2>What else should we worry about?</h2>
@@ -650,6 +663,7 @@ Failure to Pay Wages <b>Tjmely</b> Upon Termination.</div>
 <script src="codebook_data.js"></script>
 <script src="part4_regions.js"></script>
 <script src="audit_data.js"></script>   <!-- before part4.js: the outside-check grid reads it -->
+<script src="same_data.js"></script>    <!-- after audit_data.js: adds AUD.same (build/p4_same.py) -->
 <script src="part4.js"></script>
 <script>
 /* ---------- deck engine (same contract as the exec decks: .slide, .active, one .tick per slide) ----------
@@ -775,6 +789,48 @@ if (window.P4R) document.querySelectorAll('.gx .gpg').forEach(e => {
       el('text', { x: (X(R.lcb) + X(R.p)) / 2, y: y + 28, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 600, fill: C.red }, g, `After the fix: ${R.p.toFixed(1)}%`); }
   }
   el('text', { x: m.l, y: H - m.b + 24, 'text-anchor': 'start', dx: -330, 'font-size': 13, fill: C.muted }, svg, 'The line runs down to the lower bound');
+})();
+/* p4-same: the same awards coded twice (AUD.same, build/p4_same.py). Two panels, any award and a money award; a row per
+   factor with 20 or more awards on each side in both files; ink = the hand-coded file, red = Claude (.cl, shown from click 1) */
+(function () {
+  const S = window.AUD && AUD.same;
+  if (!S || !document.getElementById('ch-same')) return;
+  const P = [['winany', 'Chance of any award'], ['winmoney', 'Chance of a money award']];
+  const R = S.winany.rows.filter(r => r.drawn), F = R.map(r => r.factor);
+  const sg = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v), f1 = v => (v < 0 ? '\u2212' : v > 0 ? '+' : '') + Math.abs(v).toFixed(1);
+  const lim = 10 * Math.ceil(Math.max(...P.flatMap(([o]) => S[o].rows.filter(r => r.drawn)
+    .flatMap(r => [...r.hand_ci, ...r.ai_ci].map(Math.abs)))) / 10);
+  const W = 1088, H = 380, svg = frame('ch-same', W, H), m = { l: 360, r: 16, t: 62, b: 50 }, gap = 44;
+  const pw = (W - m.l - m.r - gap) / 2, ph = (H - m.t - m.b) / F.length;
+  P.forEach(([o, title], k) => {
+    const x0 = m.l + k * (pw + gap), X = v => x0 + (v + lim) / (2 * lim) * pw;
+    for (let v = -lim + 10; v < lim; v += 20) {
+      el('line', { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: C.rule, 'stroke-width': 1 }, svg);
+      el('text', { x: X(v), y: H - m.b + 22, 'text-anchor': 'middle', 'font-size': 14, fill: C.muted }, svg, sg(v));
+    }
+    el('line', { x1: X(0), x2: X(0), y1: m.t - 6, y2: H - m.b, stroke: C.ink, 'stroke-width': 1.5 }, svg);
+    el('text', { x: X(0), y: H - m.b + 22, 'text-anchor': 'middle', 'font-size': 14, fill: C.muted }, svg, '0');
+    el('text', { x: X(0), y: m.t - 22, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: C.ink }, svg, title);
+    const rows = Object.fromEntries(S[o].rows.map(r => [r.factor, r]));
+    F.forEach((f, j) => {
+      const r = rows[f], y = m.t + (j + .5) * ph;
+      [['hand', C.ink, -7, 'hd', 'the hand-coded file'], ['ai', C.red, 7, 'cl', 'Claude']].forEach(([s, col, dy, cls, who]) => {
+        const g = el('g', { class: cls }, svg), [a, b] = r[s + '_ci'];
+        el('line', { x1: X(a), x2: X(b), y1: y + dy, y2: y + dy, stroke: col, 'stroke-width': 2.5 }, g);
+        tip(el('circle', { cx: X(r[s]), cy: y + dy, r: 6.5, fill: col, stroke: C.paper, 'stroke-width': 1.5 }, g),
+          `${r.label} (${title.toLowerCase()}): ${who} ${f1(r[s])} points, 95% interval ${f1(a)} to ${f1(b)}; ` +
+          `Claude less hand ${f1(r.gap)} (${f1(r.gap_ci[0])} to ${f1(r.gap_ci[1])}), on ${S.n} awards`);
+      });
+    });
+  });
+  R.forEach((r, j) => el('text', { x: m.l - 18, y: m.t + (j + .5) * ph + 6, 'text-anchor': 'end', 'font-size': 17, 'font-weight': 500, fill: C.ink }, svg, r.label));
+  [['hd', C.ink, 'The hand-coded file', -44], ['cl', C.red, 'Claude', -20]].forEach(([cls, col, txt, dy]) => {
+    const g = el('g', { class: cls }, svg);
+    el('circle', { cx: 24, cy: m.t + dy - 5, r: 6.5, fill: col }, g);
+    el('text', { x: 38, y: m.t + dy, 'font-size': 15, 'font-weight': 700, fill: col }, g, txt);
+  });
+  el('text', { x: m.l + pw + gap / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 13, fill: C.muted }, svg,
+    'Change in the chance of winning, in percentage points; the lines are 95% intervals');
 })();
 </script>
 <script src="edit.js"></script>
