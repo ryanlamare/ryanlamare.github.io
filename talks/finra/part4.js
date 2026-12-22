@@ -120,24 +120,20 @@
     $('#p4-check1').addEventListener('step', e => set({ same: 'same', diff: e.detail.at >= 2 ? 'diff' : 'same' }));
   }
 
-  /* the outside check: Gemini's comparisons, the differences Claude's final audit also found and the ones only Gemini found
-     (audit_data.js neon); click 1 shows them, clicks 2 and 3 pick out each kind in red */
-  const N = window.AUD && AUD.neon, nw = $('#p4-neon .nn-wf');
-  if (N && nw) {
-    const set = waffle(nw, { cols: 64, cell: 6, gap: 2, title: `${fmt(N.comparisons)} comparisons`,
-      groups: [{ key: 'same', n: N.comparisons - N.differ, tip: `Same answer as the file: ${fmt(N.comparisons - N.differ)}` },
-               { key: 'shared', n: N.shared, tip: `Claude's final audit found it too: ${N.shared}` },
-               { key: 'own', n: N.own, tip: `Only Google's model found it: ${N.own}` }] });
-    $('#p4-neon').addEventListener('step', e => { const at = e.detail.at;
-      set(at < 1 ? {} : { same: 'same', shared: at === 3 ? 'fixd' : 'diff', own: at === 2 ? 'fixd' : 'diff' }); });
-  }
-
-  const C = P4.consist, cw = $('#p4-consist .cn-wf');
-  if (cw) {
-    const set = waffle(cw, { cols: 71, cell: 6.4, gap: 2, title: `${fmt(C.comparisons)} comparisons`,
+  /* other models (#p4-models): the newer Claude's comparisons and Google's, one square each, same size in both; the differences
+     turn red at click 1 (part4_data.js consist) and click 2 (audit_data.js neon) */
+  const MM = $('#p4-models');
+  if (MM) {
+    const C = P4.consist, N = window.AUD && AUD.neon, size = { cols: 84, cell: 4.6, gap: 1.7 };
+    const c = waffle($('#p4-models .cn-wf'), { ...size, title: `${fmt(C.comparisons)} comparisons`,
       groups: [{ key: 'same', n: C.same, tip: `Same answer both times: ${fmt(C.same)}` },
                { key: 'diff', n: C.comparisons - C.same, tip: `Different: ${C.comparisons - C.same}` }] });
-    $('#p4-consist').addEventListener('step', e => set({ same: 'same', diff: e.detail.at >= 1 ? 'diff' : 'same' }));
+    const g = N && waffle($('#p4-models .nn-wf'), { ...size, title: `${fmt(N.comparisons)} comparisons`,
+      groups: [{ key: 'same', n: N.comparisons - N.differ, tip: `Same answer as the file: ${fmt(N.comparisons - N.differ)}` },
+               { key: 'diff', n: N.differ, tip: `Different: ${N.differ}` }] });
+    MM.addEventListener('step', e => { const at = e.detail.at;
+      c({ same: 'same', diff: at >= 1 ? 'diff' : 'same' });
+      if (g) g({ same: 'same', diff: at >= 2 ? 'diff' : 'same' }); });
   }
 
   /* where the 106 differences come from: n squares per row */
