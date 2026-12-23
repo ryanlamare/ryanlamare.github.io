@@ -25,6 +25,13 @@ window.P4 = {
   "other": 6,
   "awards_allmatch_raw": 175
  },
+ "consist56": {
+  "awards": 197,
+  "comparisons": 2341,
+  "same": 2331,
+  "differ": 10,
+  "differ_settle": 7
+ },
  "claims": {
   "awards": 7715,
   "quotes": 18530,

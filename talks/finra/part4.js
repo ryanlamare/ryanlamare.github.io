@@ -121,7 +121,7 @@
   }
 
   /* worries 3 and 4 (#p4-consist, #p4-neon): one square per comparison, same size on both; the differences turn red at
-     click 1 (part4_data.js consist, audit_data.js neon) */
+     click 1 (part4_data.js consist56, audit_data.js neon) */
   const pair = (id, cls, n, diff, same) => {
     const host = $(`#${id} .${cls}`);
     if (!host) return;
@@ -129,7 +129,7 @@
       groups: [{ key: 'same', n: n - diff, tip: `${same}: ${fmt(n - diff)}` }, { key: 'diff', n: diff, tip: `Different: ${diff}` }] });
     $('#' + id).addEventListener('step', e => set({ same: 'same', diff: e.detail.at >= 1 ? 'diff' : 'same' }));
   };
-  const C = P4.consist, N = window.AUD && AUD.neon;
+  const C = P4.consist56, N = window.AUD && AUD.neon;
   pair('p4-consist', 'cn-wf', C.comparisons, C.comparisons - C.same, 'Same answer both times');
   if (N) pair('p4-neon', 'nn-wf', N.comparisons, N.differ, 'Same answer as the file');
 
