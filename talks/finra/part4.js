@@ -120,21 +120,18 @@
     $('#p4-check1').addEventListener('step', e => set({ same: 'same', diff: e.detail.at >= 2 ? 'diff' : 'same' }));
   }
 
-  /* other models (#p4-models): the newer Claude's comparisons and Google's, one square each, same size in both; the differences
-     turn red at click 1 (part4_data.js consist) and click 2 (audit_data.js neon) */
-  const MM = $('#p4-models');
-  if (MM) {
-    const C = P4.consist, N = window.AUD && AUD.neon, size = { cols: 84, cell: 4.6, gap: 1.7 };
-    const c = waffle($('#p4-models .cn-wf'), { ...size, title: `${fmt(C.comparisons)} comparisons`,
-      groups: [{ key: 'same', n: C.same, tip: `Same answer both times: ${fmt(C.same)}` },
-               { key: 'diff', n: C.comparisons - C.same, tip: `Different: ${C.comparisons - C.same}` }] });
-    const g = N && waffle($('#p4-models .nn-wf'), { ...size, title: `${fmt(N.comparisons)} comparisons`,
-      groups: [{ key: 'same', n: N.comparisons - N.differ, tip: `Same answer as the file: ${fmt(N.comparisons - N.differ)}` },
-               { key: 'diff', n: N.differ, tip: `Different: ${N.differ}` }] });
-    MM.addEventListener('step', e => { const at = e.detail.at;
-      c({ same: 'same', diff: at >= 1 ? 'diff' : 'same' });
-      if (g) g({ same: 'same', diff: at >= 2 ? 'diff' : 'same' }); });
-  }
+  /* worries 3 and 4 (#p4-consist, #p4-neon): one square per comparison, same size on both; the differences turn red at
+     click 1 (part4_data.js consist, audit_data.js neon) */
+  const pair = (id, cls, n, diff, same) => {
+    const host = $(`#${id} .${cls}`);
+    if (!host) return;
+    const set = waffle(host, { cols: 120, cell: 7.1, gap: 2, title: `${fmt(n)} comparisons`,
+      groups: [{ key: 'same', n: n - diff, tip: `${same}: ${fmt(n - diff)}` }, { key: 'diff', n: diff, tip: `Different: ${diff}` }] });
+    $('#' + id).addEventListener('step', e => set({ same: 'same', diff: e.detail.at >= 1 ? 'diff' : 'same' }));
+  };
+  const C = P4.consist, N = window.AUD && AUD.neon;
+  pair('p4-consist', 'cn-wf', C.comparisons, C.comparisons - C.same, 'Same answer both times');
+  if (N) pair('p4-neon', 'nn-wf', N.comparisons, N.differ, 'Same answer as the file');
 
   /* where the 106 differences come from: n squares per row */
   document.querySelectorAll('.ub .sq').forEach(e => {
@@ -145,7 +142,7 @@
   const cv = $('#p4-dots canvas');
   if (cv) {
     const Q = P4.claims, W = 1000, H = 280, dpr = 2, cols = 250, cw2 = W / cols, ch = H / Math.ceil(Q.quotes / cols);
-    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    cv.width = W * dpr; cv.height = (H + 16) * dpr; cv.style.width = W + 'px'; cv.style.height = H + 16 + 'px';
     cv.setAttribute('role', 'img');
     cv.setAttribute('aria-label', `${fmt(Q.quotes)} quoted sentences; ${Q.quotes_failed} not found in the award`);
     const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
@@ -154,7 +151,7 @@
     const css = getComputedStyle(document.documentElement);
     const ink = css.getPropertyValue('--ink').trim(), red = css.getPropertyValue('--red').trim();
     function draw(showBad) {
-      ctx.clearRect(0, 0, W, H); ctx.fillStyle = ink;
+      ctx.clearRect(0, 0, W, H + 16); ctx.fillStyle = ink;
       for (let q = 0; q < Q.quotes; q++) ctx.fillRect((q % cols) * cw2, Math.floor(q / cols) * ch, cw2 - 1, ch - 1);
       if (!showBad) return;
       bad.forEach(q => {
