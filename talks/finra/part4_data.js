@@ -13,6 +13,11 @@ window.P4 = {
   "rulebook": 10,
   "cant_tell": 7,
   "cant_tell_wrongdoc": 5,
+  "gem_asked": 72,
+  "gem_same": 67,
+  "gem_clear": 60,
+  "gem_clear_same": 60,
+  "gem_differ": 5,
   "awards_allmatch_raw": 249,
   "awards_allmatch_flags": 273
  },
