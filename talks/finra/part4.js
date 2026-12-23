@@ -245,7 +245,6 @@
       el('text', { x: X(v), y: H - m.b + 24, 'text-anchor': 'middle', 'font-size': 15, fill: C.muted }, svg, v.toLocaleString('en-US'));
     el('text', { x: W - m.r, y: H - 2, 'text-anchor': 'end', 'font-size': 15, 'font-weight': 600, fill: C.muted }, svg, 'Awards coded');
     el('text', { x: m.l - 12, y: m.t - 14, 'font-size': 15, 'font-weight': 600, fill: C.muted }, svg, 'Answers they disagreed on');
-    el('text', { x: m.l, y: H - 2, 'font-size': 15, 'font-weight': 600, fill: C.muted }, svg, 'A conservative test: it leaves out the easier cases, where a broker only wants their record cleared');
     el('path', { d: 'M' + PT.map(p => `${X(p[0])} ${Y(p[1])}`).join('L'), fill: 'none', stroke: C.ink, 'stroke-width': 3, 'stroke-linejoin': 'round' }, svg);
     M.points.forEach(p => tip(el('circle', { cx: X(p.coded), cy: Y(p.pct), r: 6, fill: C.ink, stroke: C.paper, 'stroke-width': 1.5 }, svg),
       `Audits ${p.rounds[0]} to ${p.rounds[1]}: ${p.pct}% of answers, ${p.awards} awards`));
