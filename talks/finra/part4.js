@@ -257,7 +257,7 @@
     });
     const [ln, lx] = B.rulings[B.rulings.length - 1];
     el('text', { x: X(lx) - 10, y: Y(ln) - 12, 'text-anchor': 'end', 'font-size': 15, 'font-weight': 700, fill: C.red }, svg, `${ln} fixes`);
-    el('text', { x: X(B.coded_now) + 10, y: Y(ln) + 5, 'font-size': 15, 'font-weight': 600, fill: C.muted }, svg, 'Today');
+    el('text', { x: X(B.coded_now) + 10, y: Y(ln) + 5, 'font-size': 15, 'font-weight': 600, fill: C.muted }, svg, 'Ended 3 Dec');   // packet 199 emptied the queue on 3 Dec 2026
     // Ryan's own messages to Claude, word for word (the last one trimmed, 23 Dec), tied to the fix in force that day: 7 Aug from quality_reports/
     // 2026-08-07_viability_concerns_for_adjudication.md, 9 Aug from the memory note no-chores-at-session-end, 9 Dec from the chat
     [[1, 28, 220, 10, 'I thought it was pretty simple but apparently not', '7 Aug'],
