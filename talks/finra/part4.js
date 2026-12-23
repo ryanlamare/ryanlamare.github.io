@@ -138,30 +138,35 @@
     const n = get(e.dataset.k); e.innerHTML = '<i></i>'.repeat(n);
   });
 
-  /* every quoted sentence in the claims pass as a square; the failed ones in red */
+  /* every quoted sentence in the claims pass as a square; the ones the script could not find sit last. Click 1 rings them
+     in red, click 2 turns them back to ink with the rest (each was in the award: claims.failed_split, failed_reworded) */
   const cv = $('#p4-dots canvas');
   if (cv) {
-    const Q = P4.claims, W = 1000, H = 280, dpr = 2, cols = 250, cw2 = W / cols, ch = H / Math.ceil(Q.quotes / cols);
-    cv.width = W * dpr; cv.height = (H + 16) * dpr; cv.style.width = W + 'px'; cv.style.height = H + 16 + 'px';
+    const Q = P4.claims, W = 1000, H = 372, dpr = 2, cols = 200, c = W / cols, rows = Math.ceil(Q.quotes / cols), ch = H / rows;
+    const tall = H + 34;
+    cv.width = W * dpr; cv.height = tall * dpr; cv.style.width = W + 'px'; cv.style.height = tall + 'px';
     cv.setAttribute('role', 'img');
-    cv.setAttribute('aria-label', `${fmt(Q.quotes)} quoted sentences; ${Q.quotes_failed} not found in the award`);
+    cv.setAttribute('aria-label', `${fmt(Q.quotes)} quoted sentences; the script could not find ${Q.quotes_failed}, and none was made up`);
     const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
-    let seed = 20261120; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const bad = new Set(); while (bad.size < Q.quotes_failed) bad.add(Math.floor(rnd() * Q.quotes));
     const css = getComputedStyle(document.documentElement);
     const ink = css.getPropertyValue('--ink').trim(), red = css.getPropertyValue('--red').trim();
-    function draw(showBad) {
-      ctx.clearRect(0, 0, W, H + 16); ctx.fillStyle = ink;
-      for (let q = 0; q < Q.quotes; q++) ctx.fillRect((q % cols) * cw2, Math.floor(q / cols) * ch, cw2 - 1, ch - 1);
-      if (!showBad) return;
-      bad.forEach(q => {
-        const x = (q % cols) * cw2 + cw2 / 2, y = Math.floor(q / cols) * ch + ch / 2;
-        ctx.fillStyle = red; ctx.fillRect(x - 4, y - 4, 8, 8);
-        ctx.strokeStyle = red; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, 13, 0, 2 * Math.PI); ctx.stroke();
-      });
+    const first = Q.quotes - Q.quotes_failed, font = getComputedStyle(document.body).fontFamily;
+    function draw(at) {
+      ctx.clearRect(0, 0, W, tall);
+      for (let q = 0; q < Q.quotes; q++) {
+        ctx.fillStyle = at === 1 && q >= first ? red : ink;
+        ctx.fillRect((q % cols) * c, Math.floor(q / cols) * ch, c - 1, ch - 1);
+      }
+      if (!at) return;
+      const x0 = (first % cols) * c, x1 = ((Q.quotes - 1) % cols + 1) * c, y = (rows - 1) * ch;
+      ctx.strokeStyle = ctx.fillStyle = at === 1 ? red : ink; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(x0 - 6, y - 5, x1 - x0 + 11, ch + 9, 7); ctx.stroke();
+      ctx.font = `700 17px ${font}`; ctx.textBaseline = 'middle';
+      ctx.fillText(at === 1 ? `The ${Q.quotes_failed} the script couldn't find` : `All ${Q.quotes_failed} were in the award`, x1 + 16, y + ch / 2 + 9);
     }
-    $('#p4-dots').addEventListener('step', e => draw(e.detail.at >= 1));
-    draw(false);
+    let now = 0; draw(0);
+    $('#p4-dots').addEventListener('step', e => draw(now = e.detail.at));
+    document.fonts.ready.then(() => draw(now));
   }
 })();
 

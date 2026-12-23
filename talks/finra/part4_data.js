@@ -29,6 +29,8 @@ window.P4 = {
   "awards": 7715,
   "quotes": 18530,
   "quotes_failed": 10,
+  "failed_split": 9,
+  "failed_reworded": 1,
   "old_awards": 316,
   "old_disc_claims": 42,
   "old_disc_finra_slots": 20,
