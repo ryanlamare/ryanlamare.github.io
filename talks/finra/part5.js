@@ -461,56 +461,40 @@
         O.lawyers.bars.find(r => r.per === p && r.lawyer === c))) })), 60, 20, '%');
   }
 
-  /* how it got cheap: share of record-clearing cases with a token money claim, by the year filed (P5F.exp.token.series:
-     [year, awards, % with a token claim, % one arbitrator]); September 2020 = full fees on every request */
-  if (document.getElementById('ch-token') && window.P5F && P5F.exp) {
-    const T = P5F.exp.token, d = T.series, W = 560, H = 400, svg = frame('ch-token', W, H), m = { l: 56, r: 10, t: 12, b: 36 };
-    const bw = (W - m.l - m.r) / d.length, Y = v => H - m.b - v / 100 * (H - m.t - m.b);
-    axisY(svg, m.l, W - m.r, Y, [0, 25, 50, 75, 100], v => v + '%');
-    const g4 = el('g', { class: 'mk4' }, svg);
-    d.forEach(([yr, n, tok], j) => {
-      const x = m.l + j * bw + bw * .18, w = bw * .64, hot = yr >= 2016 && yr <= 2020, g = yr > 2020 ? g4 : svg;
-      tip(el('rect', { x, y: Y(tok), width: w, height: Y(0) - Y(tok), fill: hot ? C.red : C.ink }, g), `Filed ${yr}: ${tok}% of ${n} record-clearing awards claimed a token sum`);
-      el('text', { x: x + w / 2, y: Y(tok) - 7, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: hot ? C.red : C.ink }, g, Math.round(tok));
-      if (yr % 2 === 0) el('text', { x: x + w / 2, y: H - m.b + 24, 'text-anchor': 'middle', 'font-size': 14, fill: C.muted }, svg, yr);
-    });
-    const i20 = d.findIndex(p => p[0] === 2020), xf = m.l + (i20 + 0.7) * bw;
-    const g = el('g', { class: 'mk3' }, svg);
-    el('line', { x1: xf, x2: xf, y1: Y(d[i20][2]) + 4, y2: H - m.b, stroke: C.ink, 'stroke-width': 1.5, 'stroke-dasharray': '5 5' }, g);   // starts below the 2020 bar's label
-    el('text', { x: xf + 8, y: Y(64), 'font-size': 15, 'font-weight': 700, fill: C.ink }, g, 'September 2020');   // clear of the 2018-20 bar labels
-    el('text', { x: xf + 8, y: Y(64) + 18, 'font-size': 15, fill: C.muted }, g, 'Full fees on every request');
-  }
-
-  /* who decides: requests granted and heard by three arbitrators, by six-month filing window counted from 16 October 2023
-     (P5F.exp.panels.windows); no shading for windows whose awards are still coming in (Ryan, 7 Dec 2026) */
-  if (document.getElementById('ch-panels') && window.P5F && P5F.exp) {
-    const d = P5F.exp.panels.windows, W = 560, H = 400, svg = frame('ch-panels', W, H), m = { l: 56, r: 10, t: 12, b: 50 };
-    const bw = (W - m.l - m.r) / d.length, Y = v => H - m.b - v / 100 * (H - m.t - m.b);
-    axisY(svg, m.l, W - m.r, Y, [0, 25, 50, 75, 100], v => v + '%');
-    const g4 = el('g', { class: 'mk4' }, svg);
-    d.forEach((w, j) => {
-      const x = m.l + j * bw + bw * .2, bwid = bw * .6, col = w.after ? C.red : C.ink, g = w.after ? g4 : svg;
-      tip(el('rect', { x, y: Y(w.granted), width: bwid, height: Y(0) - Y(w.granted), fill: col }, g),
-        `Filed from ${w.label}: ${w.granted}% granted, ${w.three}% heard by three arbitrators (${w.n} awards)`);
-      el('text', { x: x + bwid / 2, y: Y(w.granted) + 22, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: C.paper }, g, Math.round(w.granted));   // inside the bar: the three-arbitrator line runs just above the bar tops
-      const [mo, yr] = w.label.split(' ');
-      el('text', { x: x + bwid / 2, y: H - m.b + 22, 'text-anchor': 'middle', 'font-size': 14, fill: C.muted }, svg, mo);
-      el('text', { x: x + bwid / 2, y: H - m.b + 40, 'text-anchor': 'middle', 'font-size': 14, fill: C.muted }, svg, yr);
-    });
-    const pts = d.map((w, j) => [m.l + (j + .5) * bw, Y(w.three)]), r = d.findIndex(w => w.after);
-    const path = (g, q) => {
-      el('path', { d: q.map((p, j) => (j ? 'L' : 'M') + p[0] + ' ' + p[1]).join(''), fill: 'none', stroke: C.muted, 'stroke-width': 2.5 }, g);
-      q.forEach(p => tip(el('circle', { cx: p[0], cy: p[1], r: 4.5, fill: C.muted, stroke: C.paper, 'stroke-width': 2 }, g), `${p[2]}: ${p[3]}% heard by three arbitrators`));
+  /* what brokers did, in order (p5-token, p5-panels): the share before the rule, requests filed each week around it, the
+     share after. Shares: P5F.exp.token.series [year, awards, % nominal, ...] and P5F.exp.panels.windows; weeks: P5F.exp.race */
+  if (document.getElementById('ch-token1') && window.P5F && P5F.exp) {
+    const W = 340, H = 300, m = { l: 44, r: 4, t: 14, b: 46 };
+    const share = (id, rows, slots, col, note) => {   // rows: [label, second label line, %, n]; slots keeps bar widths equal across panels
+      const svg = frame(id, W, H), bw = (W - m.l - m.r) / slots, Y = v => H - m.b - v / 100 * (H - m.t - m.b);
+      axisY(svg, m.l, W - m.r, Y, [0, 25, 50, 75, 100], v => v + '%');
+      rows.forEach(([a, b, v, n], j) => {
+        const x = m.l + j * bw + bw * .14, w = bw * .72;
+        tip(el('rect', { x, y: Y(v), width: w, height: Y(0) - Y(v), fill: col }, svg), `Filed ${b ? 'from ' + a + ' ' + b : a}: ${v}% ${note} (${n} awards)`);
+        el('text', { x: x + w / 2, y: Y(v) - 6, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: col }, svg, Math.round(v));
+        if (b || j % 2 === 0) el('text', { x: x + w / 2, y: H - m.b + 20, 'text-anchor': 'middle', 'font-size': 14, fill: C.muted }, svg, a);
+        if (b) el('text', { x: x + w / 2, y: H - m.b + 37, 'text-anchor': 'middle', 'font-size': 14, fill: C.muted }, svg, b);
+      });
     };
-    const lab = pts.map((p, j) => [p[0], p[1], `Filed from ${d[j].label}`, d[j].three]);
-    path(svg, lab.slice(0, r > 0 ? r : lab.length));
-    if (r > 0) {
-      path(g4, lab.slice(r - 1)); g4.querySelector('circle').remove();   // the joining point is already drawn
-      const xr = m.l + r * bw, g3 = el('g', { class: 'mk3' }, svg);
-      el('line', { x1: xr, x2: xr, y1: m.t, y2: H - m.b, stroke: C.red, 'stroke-width': 2 }, g3);
-      el('text', { x: xr + 8, y: m.t + 16, 'font-size': 15, 'font-weight': 700, fill: C.red }, g3, '16 October 2023');
-      el('text', { x: xr + 8, y: m.t + 34, 'font-size': 14, fill: C.muted }, g3, 'three drawn at random');
-    }
+    const weeks = (id, r, day) => {
+      const svg = frame(id, W, H), bw = (W - m.l - m.r) / r.weeks.length, Y = v => H - m.b - v / 210 * (H - m.t - m.b);
+      axisY(svg, m.l, W - m.r, Y, [0, 50, 100, 150, 200], v => v);
+      r.weeks.forEach(([k, v], j) => tip(el('rect', { x: m.l + j * bw + 1, y: Y(v), width: bw - 2, height: Y(0) - Y(v), fill: k >= -4 && k < 0 ? C.red : C.ink }, svg),
+        `${k < 0 ? -k + (k === -1 ? ' week' : ' weeks') + ' before' : k ? k + ' weeks after' : 'The first week of the rule'}: ${v} requests filed`));
+      const xr = m.l + r.weeks.findIndex(w => w[0] === 0) * bw, [d, mo, yr] = r.name.split(' ');
+      el('line', { x1: xr, x2: xr, y1: m.t, y2: H - m.b, stroke: C.ink, 'stroke-width': 1.5, 'stroke-dasharray': '5 5' }, svg);
+      el('text', { x: xr + 7, y: m.t + 14, 'font-size': 14, 'font-weight': 700, fill: C.ink }, svg, `${d} ${mo} ${yr}`);
+      el('text', { x: xr + 7, y: m.t + 31, 'font-size': 14, fill: C.muted }, svg, day);
+      el('text', { x: m.l, y: H - m.b + 20, 'font-size': 14, fill: C.muted }, svg, '12 weeks before');
+      el('text', { x: W - m.r, y: H - m.b + 20, 'text-anchor': 'end', 'font-size': 14, fill: C.muted }, svg, '12 weeks after');
+    };
+    const T = P5F.exp.token.series.map(r => [r[0], '', r[2], r[1]]), Q = P5F.exp.panels.windows, win = f => Q.filter(f).map(w => [...w.label.split(' '), w.granted, w.n]);
+    share('ch-token1', T.filter(r => r[0] <= 2020), 9, C.ink, 'had a nominal claim');
+    weeks('ch-token2', P5F.exp.race[0], 'Full fees begin');
+    share('ch-token3', T.filter(r => r[0] > 2020), 9, C.ink, 'had a nominal claim');
+    share('ch-panels1', win(w => !w.after), 5, C.ink, 'granted');
+    weeks('ch-panels2', P5F.exp.race[1], 'Random draw begins');
+    share('ch-panels3', win(w => w.after), 5, C.ink, 'granted');
   }
 
   /* brokers who come back: share granted on a broker's first, second, and third or later award (P5F.exp.repeat.bars) */
