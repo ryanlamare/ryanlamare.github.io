@@ -258,12 +258,12 @@
     const [ln, lx] = B.rulings[B.rulings.length - 1];
     el('text', { x: X(lx) - 10, y: Y(ln) - 12, 'text-anchor': 'end', 'font-size': 15, 'font-weight': 700, fill: C.red }, svg, `${ln} fixes`);
     el('text', { x: X(B.coded_now) + 10, y: Y(ln) + 5, 'font-size': 15, 'font-weight': 600, fill: C.muted }, svg, 'Today');
-    // Ryan's own messages to Claude, word for word, tied to the fix in force that day: 7 Aug from quality_reports/
+    // Ryan's own messages to Claude, word for word (the last one trimmed, 23 Dec), tied to the fix in force that day: 7 Aug from quality_reports/
     // 2026-08-07_viability_concerns_for_adjudication.md, 9 Aug from the memory note no-chores-at-session-end, 9 Dec from the chat
     [[1, 28, 220, 10, 'I thought it was pretty simple but apparently not', '7 Aug'],
      [2, 34, 300, 30, "I'm beginning to think this is an impossible task", '7 Aug'],
      [3, 72, 940, 50, 'im not here to hold your hand', '9 Aug'],
-     [5, ln, lx, 70, 'i missed you, youre so much better than everything else lol', '9 Dec']].forEach(([k, n, x, v, words, day]) => {
+     [5, ln, lx, 70, 'youre so much better than everything else lol', '9 Dec']].forEach(([k, n, x, v, words, day]) => {
       const g = el('g', { class: `rq rq${k}` }, svg), last = k === 5, tx = last ? X(lx) - 22 : X(1330);
       el('path', { d: `M${X(x)} ${Y(n)}L${tx + (last ? 8 : -8)} ${Y(v)}`, fill: 'none', stroke: C.red, 'stroke-width': 1.5 }, g);
       el('circle', { cx: X(x), cy: Y(n), r: 5.5, fill: C.red, stroke: C.paper, 'stroke-width': 1.5 }, g);
