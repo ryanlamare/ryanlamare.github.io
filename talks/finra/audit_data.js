@@ -6,7 +6,7 @@ window.AUD = {
  "families": [
   {
    "family": "allegations",
-   "label": "The claims",
+   "label": "The allegations",
    "cases": 400,
    "comparisons": 684,
    "defects": 24,
