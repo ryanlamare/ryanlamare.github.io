@@ -3,6 +3,7 @@ window.MM = {
  "points": [
   {
    "coded": 117,
+   "pct": 10.4,
    "per_award": 4.3,
    "awards": 33,
    "answers": 41,
@@ -13,6 +14,7 @@ window.MM = {
   },
   {
    "coded": 457,
+   "pct": 5.8,
    "per_award": 2.38,
    "awards": 58,
    "answers": 41,
@@ -23,6 +25,7 @@ window.MM = {
   },
   {
    "coded": 856,
+   "pct": 2.7,
    "per_award": 1.08,
    "awards": 60,
    "answers": 41,
@@ -33,6 +36,7 @@ window.MM = {
   },
   {
    "coded": 1255,
+   "pct": 3.6,
    "per_award": 1.48,
    "awards": 50,
    "answers": 41,
@@ -43,6 +47,7 @@ window.MM = {
   },
   {
    "coded": 1668,
+   "pct": 4.6,
    "per_award": 1.86,
    "awards": 63,
    "answers": 41,
@@ -53,6 +58,7 @@ window.MM = {
   },
   {
    "coded": 2708,
+   "pct": 2.1,
    "per_award": 0.84,
    "awards": 57,
    "answers": 41,
@@ -63,6 +69,7 @@ window.MM = {
   },
   {
    "coded": 3908,
+   "pct": 2.7,
    "per_award": 1.08,
    "awards": 51,
    "answers": 40,
@@ -73,6 +80,7 @@ window.MM = {
   },
   {
    "coded": 5108,
+   "pct": 1.2,
    "per_award": 0.48,
    "awards": 50,
    "answers": 39,
@@ -83,6 +91,7 @@ window.MM = {
   },
   {
    "coded": 6308,
+   "pct": 1.6,
    "per_award": 0.62,
    "awards": 53,
    "answers": 39,
@@ -93,6 +102,7 @@ window.MM = {
   },
   {
    "coded": 7748,
+   "pct": 2.2,
    "per_award": 0.88,
    "awards": 66,
    "answers": 40,
@@ -102,8 +112,8 @@ window.MM = {
    ]
   }
  ],
- "first": "4.3",
- "last": "0.9",
+ "first": "10%",
+ "last": "2%",
  "answers": 40,
  "awards": 541
 };

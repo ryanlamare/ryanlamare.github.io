@@ -233,34 +233,35 @@
     const M = window.MM;
     if (!M || !document.getElementById('ch-rules')) return;
     document.querySelectorAll('[data-mm]').forEach(e => { e.textContent = M[e.dataset.mm]; });
-    // slide 15: mismatches per award in the blind audits, ordinary disputes only (mismatch_data.js, build/p3_mismatch.py).
+    // slide 15: the share of answers the blind audits disagreed on, ordinary disputes only (mismatch_data.js, build/p3_mismatch.py).
     // It replaced the count of codebook fixes on 23 Dec 2026: the fixes slowed partly because Claude was told to stop asking
-    const PT = M.points.map(p => [p.coded, p.per_award]), W = 1088, H = 378, svg = frame('ch-rules', W, H), m = { l: 60, r: 110, t: 30, b: 50 };
-    const X = v => m.l + v / 8000 * (W - m.l - m.r), Y = v => H - m.b - v / 5 * (H - m.t - m.b);
-    for (let v = 0; v <= 5; v++) {
+    const PT = M.points.map(p => [p.coded, p.pct]), W = 1088, H = 378, svg = frame('ch-rules', W, H), m = { l: 60, r: 110, t: 30, b: 50 };
+    const X = v => m.l + v / 8000 * (W - m.l - m.r), Y = v => H - m.b - v / 12 * (H - m.t - m.b);
+    for (let v = 0; v <= 12; v += 2) {
       el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: C.rule, 'stroke-width': 1 }, svg);
-      el('text', { x: m.l - 12, y: Y(v) + 5, 'text-anchor': 'end', 'font-size': 15, fill: C.muted }, svg, String(v));
+      el('text', { x: m.l - 12, y: Y(v) + 5, 'text-anchor': 'end', 'font-size': 15, fill: C.muted }, svg, `${v}%`);
     }
     for (let v = 0; v <= 8000; v += 1000)
       el('text', { x: X(v), y: H - m.b + 24, 'text-anchor': 'middle', 'font-size': 15, fill: C.muted }, svg, v.toLocaleString('en-US'));
     el('text', { x: W - m.r, y: H - 2, 'text-anchor': 'end', 'font-size': 15, 'font-weight': 600, fill: C.muted }, svg, 'Awards coded');
-    el('text', { x: m.l - 12, y: m.t - 14, 'font-size': 15, 'font-weight': 600, fill: C.muted }, svg, 'Mismatches per award');
+    el('text', { x: m.l - 12, y: m.t - 14, 'font-size': 15, 'font-weight': 600, fill: C.muted }, svg, 'Answers they disagreed on');
+    el('text', { x: m.l, y: H - 2, 'font-size': 15, 'font-weight': 600, fill: C.muted }, svg, 'A conservative test: it leaves out the easier cases, where a broker only wants their record cleared');
     el('path', { d: 'M' + PT.map(p => `${X(p[0])} ${Y(p[1])}`).join('L'), fill: 'none', stroke: C.ink, 'stroke-width': 3, 'stroke-linejoin': 'round' }, svg);
-    M.points.forEach(p => tip(el('circle', { cx: X(p.coded), cy: Y(p.per_award), r: 6, fill: C.ink, stroke: C.paper, 'stroke-width': 1.5 }, svg),
-      `Audits ${p.rounds[0]} to ${p.rounds[1]}: ${p.per_award} mismatches per award, ${p.awards} awards`));
+    M.points.forEach(p => tip(el('circle', { cx: X(p.coded), cy: Y(p.pct), r: 6, fill: C.ink, stroke: C.paper, 'stroke-width': 1.5 }, svg),
+      `Audits ${p.rounds[0]} to ${p.rounds[1]}: ${p.pct}% of answers, ${p.awards} awards`));
     const first = PT[0], end = PT[PT.length - 1];
-    el('text', { x: X(first[0]) + 12, y: Y(first[1]) - 4, 'font-size': 20, 'font-weight': 700, fill: C.ink }, svg, M.first);
+    el('text', { x: X(first[0]), y: Y(first[1]) - 13, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700, fill: C.ink }, svg, M.first);
     el('text', { x: X(end[0]) + 12, y: Y(end[1]) + 6, 'font-size': 20, 'font-weight': 700, fill: C.ink }, svg, M.last);
-    // the bump, audits 22 to 27: the auditor was wrong on 47 of 99 mismatches, many on scanned pages it could not read
+    // the bump, audits 22 to 27: the auditor was wrong on 47 of 99 disagreements, many on scanned pages it could not read
     const bump = PT[4], note = el('g', { class: 'rq rq3' }, svg);
-    el('path', { d: `M${X(bump[0])} ${Y(bump[1]) - 8}V${Y(2.32)}`, stroke: C.muted, 'stroke-width': 1.5 }, note);
-    el('text', { x: X(bump[0]) - 6, y: Y(2.5) + 5, 'font-size': 17, 'font-weight': 600, fill: C.muted }, note, "The audits couldn't read some scanned pages, so I fixed the audits");
+    el('path', { d: `M${X(bump[0])} ${Y(bump[1]) - 8}V${Y(6.4)}`, stroke: C.muted, 'stroke-width': 1.5 }, note);
+    el('text', { x: X(bump[0]) - 6, y: Y(7) + 6, 'font-size': 17, 'font-weight': 600, fill: C.muted }, note, "The audits couldn't read some scanned pages, so I fixed the audits");
     // Ryan's own messages to Claude, placed at the awards coded that day: 7 Aug from quality_reports/
     // 2026-08-07_viability_concerns_for_adjudication.md, 9 Dec from the chat (trimmed)
     const at = x => { const i = PT.findIndex(p => p[0] >= x), a = PT[i - 1], b = PT[i]; return [x, a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])]; };
-    [[1, at(220), 4.35, 'I thought it was pretty simple but apparently not', '7 Aug'],
-     [2, at(300), 3.5, "I'm beginning to think this is an impossible task", '7 Aug'],
-     [4, end, 1.5, 'youre so much better than everything else lol', '9 Dec']].forEach(([k, p, v, words, day]) => {
+    [[1, at(220), 11, 'I thought it was pretty simple but apparently not', '7 Aug'],
+     [2, at(300), 9, "I'm beginning to think this is an impossible task", '7 Aug'],
+     [4, end, 5, 'youre so much better than everything else lol', '9 Dec']].forEach(([k, p, v, words, day]) => {
       const g = el('g', { class: `rq rq${k}` }, svg), last = k === 4, tx = last ? X(p[0]) - 22 : X(1000);
       el('path', { d: `M${X(p[0])} ${Y(p[1])}L${tx + (last ? 8 : -8)} ${Y(v)}`, fill: 'none', stroke: C.red, 'stroke-width': 1.5 }, g);
       el('circle', { cx: X(p[0]), cy: Y(p[1]), r: 7, fill: C.red, stroke: C.paper, 'stroke-width': 1.5 }, g);
